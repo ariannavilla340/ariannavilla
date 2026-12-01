@@ -1,0 +1,45 @@
+---
+import data from '../data/mockups.json';
+import { attr, en } from '../i18n';
+export type MockId = keyof typeof data;
+interface Props { id: string; name: string }
+const { id, name } = Astro.props;
+const items = data[id as MockId];
+---
+<div class="mq" data-marquee {...attr('aria-label', `Mockups de ${name}. Deslizá para recorrerlos.`, `${en(name)} mockups. Swipe to browse.`)} role="region">
+  <div class="mq__view" tabindex="0">
+    <ul class="mq__track">
+      {items.map((m, i) => (
+        <li style={`--r:${m.w / m.h}`}>
+          <button type="button" data-zoom data-zoom-src={m.src} {...attr('aria-label', `Ampliar mockup ${i + 1} de ${name}`, `Enlarge ${en(name)} mockup ${i + 1}`)}>
+            <img src={m.small} srcset={`${m.small} ${m.sw}w, ${m.src} ${m.w}w`} sizes={`(max-width: 1023px) ${Math.round((m.w / m.h) * 62)}vw, ${Math.round((m.w / m.h) * 35)}vw`} width={m.w} height={m.h}
+              {...attr('alt', `Mockup de ${name}, imagen ${i + 1}`, `${en(name)} mockup, image ${i + 1}`)} loading="lazy" draggable="false" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <button type="button" class="mq__ctl" aria-pressed="false" {...attr('aria-label', 'Pausar animación', 'Pause animation')}></button>
+</div>
+
+<script>
+  import { initMarquees } from '../scripts/marquee';
+  initMarquees();
+</script>
+
+<style is:global>
+  .mq { position: relative; width: 100%; --h: clamp(240px, calc(500 * var(--u)), 660px); --gap: calc(18 * var(--u)); }
+  .mq__view { overflow: hidden; touch-action: pan-y; cursor: grab; padding-block: 14px; user-select: none; -webkit-user-select: none; }
+  .mq__view:focus-visible { outline-offset: -4px; }
+  .mq.is-drag .mq__view, .mq.is-drag button { cursor: grabbing; }
+  .mq__track { display: flex; width: max-content; will-change: transform; }
+  .mq__track li { flex: none; width: calc(var(--h) * var(--r)); height: var(--h); margin-right: var(--gap); }
+  .mq__track button { display: block; width: 100%; height: 100%; padding: 0; border-radius: calc(22 * var(--u)); overflow: hidden; cursor: grab; transition: transform .45s var(--ease), box-shadow .45s; -webkit-tap-highlight-color: transparent; }
+  .mq__track img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  @media (hover: hover) { .mq__track button:hover { transform: translateY(-6px); box-shadow: 0 16px 28px rgb(0 22 34 / .35); } }
+  .mq__ctl { position: absolute; right: 16px; bottom: -34px; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / .92); color: var(--blue); }
+  .mq__ctl::before { content: ''; position: absolute; left: 14px; top: 13px; width: 4px; height: 14px; border-inline: 4px solid currentColor; }
+  .mq__ctl::before { width: 12px; }
+  .mq__ctl[aria-pressed='true']::before { left: 15px; width: 0; height: 0; border-block: 7px solid transparent; border-inline: 12px solid transparent; border-left-color: currentColor; border-right: 0; }
+  @media (max-width: 1023px) { .mq { --h: clamp(200px, 62vw, 430px); --gap: 10px; } .mq__track button { border-radius: 16px; } }
+</style>

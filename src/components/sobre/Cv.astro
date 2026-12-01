@@ -1,0 +1,149 @@
+---
+import t from '../../data/figma-texts.json';
+import { html, attr } from '../../i18n';
+import T from '../T.astro';
+const tabs = [
+  { id: 'formacion', title: 'Formación', color: '#046c95' },
+  { id: 'habilidades', title: 'Habilidades', color: '#2a89b1' },
+  { id: 'herramientas', title: 'Herramientas', color: '#1d9bcd' },
+  { id: 'idiomas', title: 'Idiomas', color: '#45c2f4' },
+];
+const skills = t['507:415'];
+---
+<div class="cv" data-cv>
+  <div class="cv__tabs" role="tablist" {...attr('aria-label', 'Datos relevantes')} aria-orientation="vertical">
+    {tabs.map((tab, i) => (
+      <button type="button" role="tab" id={`tab-${tab.id}`} aria-controls={`panel-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:${tab.color};--i:${i}`} {...attr('aria-label', tab.title)}>
+        <img src={`/img/sobre/tab${i + 1}.webp`} width="51" height="46" alt="" />
+      </button>
+    ))}
+  </div>
+  <div class="cv__stage">
+  {tabs.map((tab, i) => (
+    <section class:list={['cv__panel', `cv__panel--${tab.id}`]} role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} style={`--c:${tab.color}`} data-state={i === 0 ? 'on' : 'off'} inert={i !== 0}>
+      <div class="cv__in">
+      <h3><T t={tab.title} /></h3>
+      <div class="cv__line" aria-hidden="true"></div>
+      {i === 0 && (
+        <div class="cv__cols">
+          <p set:html={html('Bachiller en economía\n(Colegio Adveniat)\n**2017 // 2022**')} />
+          <p set:html={html('Licenciatura en diseño\ngráfico (UADE)\n**2022 // en curso**')} />
+        </div>
+      )}
+      {i === 1 && (<div class="cv__cols"><p set:html={html(skills[1])} /><p set:html={html(skills[2])} /></div>)}
+      {i === 2 && (<img class="cv__tools" src="/img/sobre/tools.webp" width="350" height="62" {...attr('alt', 'InDesign, Illustrator, Photoshop, Figma y After Effects')} />)}
+      {i === 3 && (
+        <div class="cv__cols">
+          <p><span><T t="**Español** // nativo" /></span><img src="/img/sobre/dots1.webp" width="158" height="34" {...attr('alt', '5 de 5')} /></p>
+          <p><span><T t="**Inglés** // avanzado" /></span><img src="/img/sobre/dots2.webp" width="158" height="34" {...attr('alt', '3 de 5')} /></p>
+        </div>
+      )}
+      </div>
+    </section>
+  ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cv]').forEach((cv) => {
+    const tabs = [...cv.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!);
+    let current = 0;
+    const select = (n: number) => {
+      if (n === current) return;
+      // el panel anterior queda debajo mientras el nuevo lo cubre: así no se ve ningún salto
+      panels.forEach((p, i) => {
+        p.dataset.state = i === n ? 'on' : i === current ? 'out' : 'off';
+        p.inert = i !== n;
+      });
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === n));
+        tab.tabIndex = i === n ? 0 : -1;
+      });
+      current = n;
+    };
+    panels.forEach((p) => p.addEventListener('transitionend', (e) => {
+      if (e.target === p && e.propertyName === 'opacity' && p.dataset.state === 'on') {
+        panels.forEach((o) => { if (o.dataset.state === 'out') o.dataset.state = 'off'; });
+      }
+    }));
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = (i + d + tabs.length) % tabs.length;
+        select(n); tabs[n].focus();
+      });
+    });
+    /* entrada: el bloque se arma la primera vez que aparece en pantalla */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      cv.classList.add('cv--wait');
+      const io = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        cv.classList.replace('cv--wait', 'cv--in');
+        io.disconnect();
+        setTimeout(() => cv.classList.remove('cv--in'), 1300);
+      }, { threshold: 0.25 });
+      io.observe(cv);
+    }
+  });
+</script>
+
+<style is:global>
+  .cv { position: absolute; left: calc(584 * var(--u)); top: calc(1355 * var(--u)); width: calc(785 * var(--u)); height: calc(299 * var(--u)); z-index: 1; }
+  .cv__panel { position: absolute; left: 0; top: 0; width: calc(718 * var(--u)); height: 100%; background: var(--c); color: #fff; border-radius: 0 0 calc(31 * var(--u)) calc(31 * var(--u)); padding: calc(94 * var(--u)) 0 0 calc(152 * var(--u)); }
+  .cv__stage { display: contents; }
+  .cv__panel { opacity: 0; visibility: hidden; }
+  .cv__panel[data-state='out'] { opacity: 1; visibility: visible; z-index: 1; }
+  .cv__panel[data-state='on'] { opacity: 1; visibility: visible; z-index: 2; transition: opacity .5s ease; }
+  /* contenido: sale rápido hacia arriba y entra escalonado desde abajo */
+  .cv__in > * { opacity: 0; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease; }
+  .cv__line { clip-path: inset(0 100% 0 0); }
+  .cv__in > .cv__line { transform: none; transition: opacity .2s ease, clip-path 0s .2s; }
+  [data-state='on'] .cv__in > * { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease); transition-delay: .2s; }
+  [data-state='on'] .cv__in > h3 { transition-delay: .12s; }
+  [data-state='on'] .cv__in > .cv__line { clip-path: inset(0); transition: opacity .2s ease .15s, clip-path .75s var(--ease) .18s; }
+  [data-state='on'] .cv__in > :nth-child(3) { transition-delay: .3s; }
+  /* primera aparición */
+  .cv--wait .cv__panel, .cv--wait .cv__tabs button { opacity: 0; }
+  .cv--wait .cv__in > * { opacity: 0; transform: translateY(12px); }
+  .cv--wait .cv__in > .cv__line { clip-path: inset(0 100% 0 0); transform: none; }
+  .cv--in .cv__panel[data-state='on'] { animation: cv-rise .8s var(--ease) backwards; }
+  .cv--in .cv__tabs button { animation: cv-tab .6s var(--ease) backwards; animation-delay: calc(.25s + var(--i) * .09s); }
+  @keyframes cv-rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes cv-tab { from { opacity: 0; translate: -12px 0; } }
+  .cv__panel h3 { font-size: calc(32 * var(--u)); text-transform: uppercase; line-height: 1.1; }
+  .cv__line { width: calc(436 * var(--u)); height: max(3px, calc(5 * var(--u))); margin-left: calc(-8 * var(--u)); background: currentColor; -webkit-mask: url(/img/ui/brush.webp) center / 100% 100% no-repeat; mask: url(/img/ui/brush.webp) center / 100% 100% no-repeat; }
+  .cv__cols { display: grid; grid-template-columns: calc(224 * var(--u)) 1fr; font-size: max(12px, calc(15 * var(--u))); margin-top: calc(14 * var(--u)); }
+  .cv__tools { width: calc(350 * var(--u)); margin: calc(8 * var(--u)) 0 0 calc(-2 * var(--u)); }
+  .cv__panel--idiomas { color: var(--blue); }
+  .cv__cols img { width: calc(158 * var(--u)); margin-top: calc(4 * var(--u)); }
+  .cv__tabs { position: absolute; left: calc(718 * var(--u) - 1px); top: 0; width: calc(67 * var(--u)); }
+  .cv__tabs button { position: absolute; left: 0; top: calc(var(--i) * 57.5 * var(--u)); width: calc(58 * var(--u)); height: calc(59 * var(--u)); background: var(--c); border-radius: 0 calc(30 * var(--u)) calc(30 * var(--u)) 0; display: grid; place-items: center; transition: width .4s var(--ease), filter .3s ease; }
+  .cv__tabs button img { width: calc(48 * var(--u)); }
+  .cv__tabs button:hover, .cv__tabs button[aria-selected='true'] { width: calc(67 * var(--u)); }
+
+  @media (max-width: 1023px) {
+    .cv { position: static; width: 100%; height: auto; }
+    /* todos los paneles ocupan el mismo lugar: la altura no salta al cambiar */
+    .cv__stage { display: grid; }
+    .cv__tabs { position: static; width: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    .cv__tabs button { position: static; width: auto; height: 56px; border-radius: 22px 22px 0 0; }
+    .cv__tabs button img { width: 44px; height: auto; }
+    .cv__tabs button:hover, .cv__tabs button[aria-selected='true'] { width: auto; }
+    .cv__tabs button { align-self: end; transition: height .35s var(--ease), opacity .35s ease; }
+    .cv__tabs button[aria-selected='false'] { opacity: .72; height: 48px; }
+    .cv--wait .cv__tabs button { opacity: 0; }
+    .cv__panel { position: relative; grid-area: 1 / 1; width: auto; height: auto; min-height: 230px; padding: 36px 22px 32px; border-radius: 0 0 26px 26px; }
+    .cv__panel h3 { font-size: 28px; }
+    .cv__line { width: 100%; height: 5px; margin-left: 0; }
+    .cv__cols { grid-template-columns: 1fr 1fr; gap: 16px; font-size: 14px; line-height: 1.35; margin-top: 18px; }
+    .cv__tools { width: min(100%, 350px); margin: 20px 0 0; }
+    .cv__cols img { width: 100%; max-width: 158px; margin-top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cv__panel, .cv__in > *, .cv__tabs button { transition: none !important; animation: none !important; }
+  }
+</style>

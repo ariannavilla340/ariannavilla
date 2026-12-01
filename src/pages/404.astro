@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+---
+<Base title="Página no encontrada">
+  <section style="min-height:70vh;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:120px 20px 60px">
+    <h1 style="font-size:clamp(40px,8vw,90px);text-transform:uppercase;margin:0">404</h1>
+    <p style="margin:0"><T t="Esta página no existe." /></p>
+    <a class="btn" style="height:46px;font-size:16px;padding-inline:30px" href="/"><T t="Volver al inicio" /></a>
+  </section>
+</Base>

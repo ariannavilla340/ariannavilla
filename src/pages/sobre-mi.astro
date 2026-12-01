@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Collage from '../components/sobre/Collage.astro';
+import Cv from '../components/sobre/Cv.astro';
+import Rich from '../components/Rich.astro';
+import { site } from '../data/site';
+import t from '../data/figma-texts.json';
+import T from '../components/T.astro';
+import { attr } from '../i18n';
+const interests = ['Diseño editorial', 'Sistemas visuales', 'Calidad visual', 'Experimentar'];
+const intW = [76, 66, 68, 80];
+---
+<Base title="Sobre mí" current="sobre" footer="dark" theme="white" description="Conocé a Arianna Villa Loret de Mola, diseñadora gráfica: intereses, formación, habilidades, herramientas e idiomas.">
+  <div class="about">
+    <div class="canvas about__canvas">
+      <Collage />
+      <div class="about__name" data-reveal>
+        <p><T t="Holaa!! Me presento, soy..." /></p>
+        <h1 data-assemble>Arianna Villa<br />Loret de Mola</h1>
+      </div>
+
+      <img class="about__paper" src="/img/sobre/l335.webp" width="721" height="630" alt="" loading="lazy" />
+      <img class="about__stars" src="/img/sobre/l336.webp" width="145" height="235" alt="" loading="lazy" />
+
+      <section class="about__int" aria-labelledby="int-title" data-reveal>
+        <h2 id="int-title"><T t="intereses" /></h2>
+        <ul>
+          {interests.map((label, i) => (
+            <li><img src={`/img/sobre/int${i + 1}.webp`} width={intW[i]} height="50" alt="" style={`--w:${intW[i]}`} /><span><T t={label} /></span></li>
+          ))}
+        </ul>
+      </section>
+
+      <p class="about__quote" lang="en" data-reveal><span>Too many tabs open.</span><small>Still making it work.</small></p>
+
+      <div class="about__right">
+        <Rich class="about__bio" text={t['2005:347']} />
+        <h2 class="about__data"><T t="Datos relevantes:" /></h2>
+        <Cv />
+        {site.cvUrl ? (
+          <a class="btn about__dl" href={site.cvUrl} download><T t="Descargar cv pdf" /></a>
+        ) : (
+          <button class="btn about__dl" type="button" {...attr('data-toast-msg', `El CV en PDF todavía no está disponible. Pedímelo a ${site.email}.`, `The PDF CV isn’t available yet. Ask me for it at ${site.email}.`)}><T t="Descargar cv pdf" /></button>
+        )}
+      </div>
+
+      <section class="about__cta" data-reveal>
+        <h2><T t="¿Estas listo para crear algo genial?" /></h2>
+        <p><T t="Hablemos y planeemos tu siguiente proyecto..." /></p>
+        <a href={site.whatsapp} target="_blank" rel="noopener"><i aria-hidden="true"></i>{site.phone}</a>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  .about { position: relative; height: calc(1984 * var(--u)); overflow: hidden; }
+  .about__canvas { height: 100%; }
+  .about__name { position: absolute; left: calc(823 * var(--u)); width: calc(564 * var(--u)); top: calc(458 * var(--u)); text-align: center; }
+  .about__name p { font-size: calc(18 * var(--u)); font-weight: 600; }
+  .about__name h1 { font-size: calc(64 * var(--u)); text-transform: uppercase; line-height: 1; margin-top: calc(6 * var(--u)); }
+  .about__paper { position: absolute; left: 0; top: calc(1144 * var(--u)); width: calc(721 * var(--u)); z-index: 2; max-width: none; }
+  .about__stars { position: absolute; left: 0; top: calc(1135 * var(--u)); width: calc(145 * var(--u)); z-index: 3; }
+  .about__int { position: absolute; left: calc(70 * var(--u)); top: calc(1096 * var(--u)); width: calc(527 * var(--u)); height: calc(146 * var(--u)); background: var(--sky); color: #fff; border-radius: calc(31 * var(--u)); z-index: 4; padding: calc(21 * var(--u)) calc(25 * var(--u)) 0; }
+  .about__int h2 { font-size: calc(18 * var(--u)); text-transform: uppercase; margin-left: calc(6 * var(--u)); }
+  .about__int ul { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: calc(9 * var(--u)); }
+  .about__int li { display: grid; justify-items: center; gap: calc(11 * var(--u)); font-size: max(10px, calc(13 * var(--u))); text-align: center; }
+  .about__int img { width: calc(var(--w) * var(--u)); transition: transform .35s var(--ease); }
+  .about__int li:hover img { transform: translateY(-5px) rotate(-6deg) scale(1.1); }
+  .about__quote { position: absolute; left: calc(73 * var(--u)); top: calc(1350 * var(--u)); width: calc(524 * var(--u)); z-index: 3; margin: 0; font-weight: 700; text-transform: uppercase; font-size: calc(80 * var(--u)); line-height: 1; }
+  .about__quote small { display: block; text-transform: lowercase; font-size: calc(50 * var(--u)); margin-top: calc(7 * var(--u)); line-height: 1; }
+  .about__right { position: absolute; inset: 0; pointer-events: none; }
+  .about__right > * { pointer-events: auto; }
+  .about__bio { position: absolute; left: calc(733 * var(--u)); top: calc(1117 * var(--u)); width: calc(524 * var(--u)); font-size: max(12px, calc(15 * var(--u))); }
+  .about__data { position: absolute; left: calc(733 * var(--u)); top: calc(1324 * var(--u)); font-size: calc(18 * var(--u)); font-weight: 600; }
+  .about__dl { position: absolute; left: calc(733 * var(--u)); top: calc(1697 * var(--u)); width: calc(414 * var(--u)); z-index: 4; }
+  .about__cta { position: absolute; left: 0; right: 0; top: calc(1842 * var(--u)); text-align: center; }
+  .about__cta h2 { font-size: calc(26 * var(--u)); text-transform: uppercase; }
+  .about__cta p { font-size: max(12px, calc(15 * var(--u))); margin-top: calc(1 * var(--u)); }
+  .about__cta a { display: inline-flex; align-items: center; gap: calc(14 * var(--u)); font-size: max(12px, calc(15 * var(--u))); margin-top: calc(7 * var(--u)); margin-left: calc(-36 * var(--u)); min-height: calc(33 * var(--u)); }
+  .about__cta a:hover { text-decoration: underline; }
+  .about__cta i { width: calc(32 * var(--u)); height: calc(33 * var(--u)); background: var(--blue); -webkit-mask: url(/img/ui/icon-whatsapp.svg) center / contain no-repeat; mask: url(/img/ui/icon-whatsapp.svg) center / contain no-repeat; }
+
+  @media (max-width: 1023px) {
+    .about { height: auto; padding: 100px 0 90px; }
+    .about__canvas { width: auto; max-width: 640px; display: flex; flex-direction: column; }
+    .about__name, .about__int, .about__quote, .about__right, .about__right > *, .about__cta { position: static; width: auto; }
+    .about__name { padding: 24px 20px 36px; }
+    .about__name p { font-size: 17px; }
+    .about__name h1 { font-size: clamp(34px, 10.5vw, 62px); margin-top: 8px; }
+    .about__paper, .about__stars { display: none; }
+    .about__int { height: auto; margin: 0 16px; padding: 22px 10px 20px; border-radius: 26px; }
+    .about__int h2 { font-size: 18px; margin-left: 10px; }
+    .about__int ul { margin-top: 14px; }
+    .about__int li { font-size: 12px; gap: 8px; align-content: start; }
+    .about__int img { width: calc(var(--w) * .8px); }
+    .about__quote { order: 0; margin: 20px 0 0; padding: 56px 24px; font-size: clamp(42px, 12.5vw, 76px); background: url(/img/sobre/l335.webp) center / 100% 100% no-repeat; }
+    .about__quote small { font-size: .62em; margin-top: 8px; }
+    .about__right { display: flex; flex-direction: column; padding: 28px 16px 0; gap: 16px; }
+    .about__bio { font-size: 15px; line-height: 1.45; padding: 0 8px; }
+    .about__data { font-size: 18px; margin-top: 18px; padding: 0 8px; }
+    .about__dl { height: 48px; font-size: 16px; width: 100%; }
+    .about__cta { padding: 70px 24px 0; }
+    .about__cta h2 { font-size: clamp(22px, 6.4vw, 30px); text-wrap: balance; }
+    .about__cta p { font-size: 15px; margin-top: 8px; }
+    .about__cta a { font-size: 16px; margin: 14px 0 0; gap: 12px; min-height: 44px; }
+    .about__cta i { width: 32px; height: 33px; }
+  }
+</style>

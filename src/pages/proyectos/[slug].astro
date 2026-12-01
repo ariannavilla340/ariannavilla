@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Block from '../../components/project/Block.astro';
+import FoldHero from '../../components/project/FoldHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Rail from '../../components/Rail.astro';
+import { projects, bySlug } from '../../data/projects';
+import type { ProjectPage } from '../../data/proyectos/types';
+import '../../styles/project.css';
+import '../../styles/book.css';
+import '../../styles/project-more.css';
+import T from '../../components/T.astro';
+import { html, attr, en } from '../../i18n';
+
+export function getStaticPaths() {
+  const files = import.meta.glob<ProjectPage>(['../../data/proyectos/*.ts', '!../../data/proyectos/types.ts'], { eager: true, import: 'default' });
+  return Object.values(files).map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+interface Props { page: ProjectPage }
+const { page } = Astro.props;
+const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
+const published = projects.filter((p) => p.published);
+const at = published.findIndex((p) => p.slug === page.slug);
+const prev = published[(at - 1 + published.length) % published.length];
+const next = published[(at + 1) % published.length];
+// "Más proyectos": todos los publicados menos el actual; primero los sugeridos y después en orden de galería
+const rest = [...published.slice(at + 1), ...published.slice(0, at)];
+const more = [...page.more.map(bySlug).filter((p) => p.published && p.slug !== page.slug), ...rest.filter((p) => !page.more.includes(p.slug))];
+const height = (i: number) => {
+  // los bloques sin "y" no se cuentan: toman la altura de su contenido
+  const a = page.blocks[i].y, b = page.blocks.slice(i + 1).find((x) => x.y)?.y ?? page.end;
+  return a && b && page.blocks[i].type !== 'mockups' ? b - a : undefined;
+};
+const anchors = page.anchors ?? [['concepto', 'concepto'], ['grupo', 'la línea'], ['individual', 'mi propuesta'], ['desarrollo', 'desarrollo'], ['sistema', 'sistema'], ['mockups', 'mockups'], ['prototipo', 'prototipo']].filter(([id]) => page.blocks.some((b) => b.id === id));
+---
+<Base title={cap(bySlug(page.slug).title)} titleEn={cap(en(bySlug(page.slug).title))} current="proyectos" description={page.description} image={`/img/cards/${bySlug(page.slug).image}.webp`}>
+  <article class:list={['proj', { 'proj--left': page.align === 'left' }, `proj--${page.slug}`]}>
+    <div class:list={['phero', { 'phero--whole': page.heroWhole, 'phero--fade': page.hero.src.startsWith('/img/p/') }]}>
+      {page.heroFold
+        ? <FoldHero front={page.heroFold.front} back={page.heroFold.back} alt={page.hero.alt} />
+        : <img style={page.heroPos ? `--pos:${page.heroPos}` : undefined} src={page.hero.src} width={page.hero.w} height={page.hero.h} {...attr('alt', page.hero.alt)} fetchpriority="high" />}
+    </div>
+    <header class="canvas pmeta">
+      <p class="pmeta__cat"><T t={page.category} /></p>
+      <h1 class:list={[{ 'is-long': page.title.length > 18 }]} style={`--s:${page.titleSize}`}><T t={page.title} /></h1>
+      <p class="pmeta__sub" set:html={html(page.subtitle)} />
+      {page.team && <p class="pmeta__team"><T t="Equipo" />: {page.team}</p>}
+      {page.note && <p class="pmeta__note" set:html={html(page.note)} />}
+      <nav class="pills" {...attr('aria-label', 'Secciones del proyecto')}>
+        {anchors.map(([id, label]) => <a href={`#${id}`}><T t={label} /></a>)}
+      </nav>
+    </header>
+
+    {page.blocks.map((block, i) => <Block block={block} height={height(i)} />)}
+
+    <section class="more" aria-labelledby="more-title">
+      <div class="canvas">
+        <div class="brush blk__brush" aria-hidden="true"></div>
+        <h2 id="more-title" class="h48 centered" data-reveal><T t="Más proyectos" /></h2>
+        <p class="more__sub"><T t="Te dejo otros proyectos que podrían interesarte..." /></p>
+        <Rail es="Otros proyectos" en="Other projects" class="more__rail">
+          {more.map((p) => <li><ProjectCard project={p} bare /></li>)}
+        </Rail>
+        <nav class="pager" {...attr('aria-label', 'Navegación entre proyectos')}>
+          <a href={`/proyectos/${prev.slug}/`} rel="prev">← <span><T t={prev.title} /></span></a>
+          <a class="pager__all" href="/proyectos/"><T t="Volver a la galería" /></a>
+          <a href={`/proyectos/${next.slug}/`} rel="next"><span><T t={next.title} /></span> →</a>
+        </nav>
+      </div>
+    </section>
+  </article>
+</Base>

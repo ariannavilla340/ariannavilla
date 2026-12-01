@@ -1,0 +1,48 @@
+---
+/** Maqueta 3D del desplegable. front: paneles del frente de izquierda a derecha · back: los del dorso, ídem. */
+import { attr } from '../../i18n';
+import type { Img } from '../../data/proyectos/types';
+interface Props { front: Img[]; back: Img[] }
+const { front, back } = Astro.props;
+/* detrás de la posición i del frente va la 4 − i del dorso */
+const face = (i: number) => ({ a: front[i], b: back[4 - i] });
+---
+<div class="f3d" data-f3d>
+  <i class="f3d__floor" aria-hidden="true"></i>
+  <div class="f3d__model">
+    {[4].map(() => {
+      const panel = (i: number): any => face(i);
+      return (
+        <div class="f3d__p f3d__p--root" data-p="4">
+          <img class="f3d__f" src={panel(4).a.src} alt="" draggable="false" /><img class="f3d__f f3d__f--b" src={panel(4).b.src} alt="" draggable="false" />
+          <div class="f3d__p" data-p="3">
+            <span class="f3d__side"><img src={panel(3).a.src} alt="" draggable="false" /></span><span class="f3d__side f3d__side--b"><img src={panel(3).b.src} alt="" draggable="false" /></span>
+            <div class="f3d__p" data-p="2">
+              <span class="f3d__side"><img src={panel(2).a.src} alt="" draggable="false" /></span><span class="f3d__side f3d__side--b"><img src={panel(2).b.src} alt="" draggable="false" /></span>
+              <div class="f3d__p" data-p="1">
+                <span class="f3d__side"><img src={panel(1).a.src} alt="" draggable="false" /></span><span class="f3d__side f3d__side--b"><img src={panel(1).b.src} alt="" draggable="false" /></span>
+                <div class="f3d__p" data-p="0">
+                  <span class="f3d__side"><img src={panel(0).a.src} alt="" draggable="false" /></span><span class="f3d__side f3d__side--b"><img src={panel(0).b.src} alt="" draggable="false" /></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+<style is:global>
+  .f3d { --w: 100px; position: relative; width: 100%; height: 100%; perspective: 2600px; }
+  .f3d__model { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--w); margin-top: calc(var(--w) / -2); transform-style: preserve-3d; transform-origin: 0 50%; will-change: transform; }
+  .f3d__p { position: absolute; top: 0; right: 100%; width: var(--w); height: var(--w); transform-style: preserve-3d; transform-origin: 100% 50%; }
+  .f3d__p--root { right: auto; left: 0; }
+  .f3d__side, .f3d__f { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(.35px); }
+  .f3d__side img { display: block; width: 100%; height: 100%; }
+  .f3d__side--b, .f3d__f--b { transform: rotateY(180deg) translateZ(.35px); }
+  /* sombra del pliegue: más marcada cerca del doblez */
+  .f3d__side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(20 14 8 / calc(var(--sh, 0) * 1.1)), rgb(20 14 8 / calc(var(--sh, 0) * .45)) 70%, rgb(255 250 240 / calc(var(--sh, 0) * .25))); }
+  .f3d__side--b::after { scale: -1 1; }
+  .f3d__floor { position: absolute; left: 50%; top: 50%; height: 22px; border-radius: 50%; background: rgb(0 20 30 / .38); filter: blur(13px); }
+</style>

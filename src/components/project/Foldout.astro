@@ -1,0 +1,94 @@
+---
+/**
+ * Desplegable interactivo: se pliega y despliega, se da vuelta y cada cara cuenta cómo se hizo.
+ * sides[0] = frente (de izquierda a derecha; los dos últimos son contratapa y tapa) · sides[1] = dorso.
+ * La contratapa y la tapa se presentan juntas, en una sola ficha.
+ */
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import FoldModel from './FoldModel.astro';
+import { attr, en } from '../../i18n';
+import { tx } from '../../i18n/tx';
+import type { Block, Panel } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'foldout' }> }
+const { block: b } = Astro.props;
+const [front, back] = b.sides;
+const covers = front.panels.slice(3);
+const sheets: { name: string; images: Panel['image'][]; facts?: Panel['facts']; colors?: string[] }[][] = [
+  [...front.panels.slice(0, 3).map((p) => ({ ...p, images: [p.image] })),
+    { name: tx('Contratapa y tapa', 'Back and front cover'), images: covers.map((p) => p.image), facts: covers.flatMap((p) => p.facts ?? []) }],
+  back.panels.map((p) => ({ ...p, images: [p.image] })),
+];
+/* a qué ficha lleva cada posición de la tira, tal como se ve en pantalla */
+const spots = [front.panels.map((_, i) => Math.min(i, 3)), back.panels.map((_, i) => i)];
+---
+<h2 class="h48 centered" data-reveal><T t={b.title} /></h2>
+<Rich class="fold__intro txt centered" text={b.text} />
+<div class="fold" data-fold data-side="0">
+  <div class="fold__bar">
+    <div class="fold__sides" role="group" {...attr('aria-label', 'Caras del desplegable')}>
+      {b.sides.map((s, i) => <button type="button" data-turn={i} aria-pressed={i === 0 ? 'true' : 'false'}><T t={s.label} /></button>)}
+    </div>
+    <label class="fold__range">
+      <span><T t={tx('Abierto', 'Open')} /></span>
+      <input type="range" min="0" max="1000" value="0" {...attr('aria-label', 'Plegar o desplegar', 'Fold or unfold')} />
+      <span><T t={tx('Cerrado', 'Closed')} /></span>
+    </label>
+    <button type="button" class="fold__go" data-foldgo>
+      <span class="fold__close"><T t="Plegar" /></span><span class="fold__open"><T t="Desplegar" /></span>
+    </button>
+  </div>
+
+  <div class="fold__stage">
+    <FoldModel front={front.panels.map((p) => p.image)} back={back.panels.map((p) => p.image)} />
+    {spots.map((list, side) => (
+      <div class="fold__spots" data-spots={side}>
+        {list.map((sheet) => <button type="button" data-pick={`${side}-${sheet}`} aria-pressed="false" {...attr('aria-label', `Ver ${sheets[side][sheet].name}`, `View ${en(sheets[side][sheet].name)}`)}></button>)}
+      </div>
+    ))}
+  </div>
+  <p class="fold__hint"><T t={tx('Tocá una cara para conocerla', 'Tap a face to learn about it')} /></p>
+
+  {sheets.map((list, side) => (
+    <ul class="fold__thumbs" data-thumbs={side} hidden={side !== 0}>
+      {list.map((s, i) => (
+        <li class:list={{ 'is-double': s.images.length > 1 }}>
+          <button type="button" data-pick={`${side}-${i}`} aria-pressed="false">
+            <span>{s.images.map((m) => <img src={m.src} width={m.w} height={m.h} alt="" loading="lazy" />)}</span>
+            <em><T t={s.name} /></em>
+          </button>
+        </li>
+      ))}
+    </ul>
+  ))}
+
+  <div class="fold__info" aria-live="polite">
+    {sheets.map((list, side) => list.map((s, i) => (
+      <article hidden data-sheet={`${side}-${i}`} tabindex="-1">
+        <header>
+          <h3 class="h26"><T t={s.name} /></h3>
+          <div class:list={['fold__pics', { 'is-double': s.images.length > 1 }]}>
+            {s.images.map((m) => <button type="button" class="fold__zoom zoomable" data-zoom {...attr('aria-label', `Ampliar: ${m.alt}`, `Enlarge: ${en(m.alt)}`)}><img src={m.src} width={m.w} height={m.h} {...attr('alt', m.alt)} loading="lazy" /></button>)}
+          </div>
+          {s.colors && (
+            <ul class="fold__colors">
+              {s.colors.map((c) => <li style={`--c:${c}`}><button type="button" {...attr('aria-label', `Copiar color ${c}`, `Copy colour ${c}`)} data-copy={c}><span>{c}</span></button></li>)}
+            </ul>
+          )}
+        </header>
+        <div class="fold__body">
+          {s.facts && s.facts.length > 0 && <dl>{s.facts.map((f) => <div><dt><T t={f.label} /></dt><dd><T t={f.value} /></dd></div>)}</dl>}
+          <div class="fold__nav">
+            <button type="button" data-step="-1" {...attr('aria-label', 'Cara anterior', 'Previous face')}>←</button>
+            <button type="button" data-step="1" {...attr('aria-label', 'Cara siguiente', 'Next face')}>→</button>
+            <button type="button" class="fold__back" data-unpick><T t={tx('Volver al desplegable', 'Back to the foldout')} /></button>
+          </div>
+        </div>
+      </article>
+    )))}
+  </div>
+</div>
+
+<script>
+  import '../../scripts/foldout';
+</script>

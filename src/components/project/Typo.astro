@@ -1,0 +1,34 @@
+---
+/** Paleta + partido tipográfico en una sola composición editorial. */
+import { attr, html } from '../../i18n';
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'typo' }> }
+const { block: b } = Astro.props;
+---
+<div class="typo">
+  <div class="typo__palette" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <Rich class="txt" text={b.text} />
+    <ul class="typo__colors">
+      {b.colors.map((c) => (
+        <li style={`--c:${c.hex}`}>
+          <button type="button" data-copy={c.hex} {...attr('aria-label', `Copiar color ${c.hex}`, `Copy colour ${c.hex}`)}></button>
+          <p><b>{c.name}</b><span>{c.hex}</span><span>CMYK {c.cmyk}</span></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <ul class="typo__fonts">
+    {b.fonts.map((f, i) => (
+      <li data-reveal style={`--delay:${i * 0.1}s`}>
+        <h4>{f.name}</h4>
+        <div class="typo__specimen">
+          {f.specimen.map((s) => <img src={s.src} width={s.w} height={s.h} {...attr('alt', s.alt)} loading="lazy" />)}
+        </div>
+        <a class="typo__link" href={f.href} target="_blank" rel="noopener"><T t={f.link} /> <span aria-hidden="true">↗</span></a>
+      </li>
+    ))}
+  </ul>
+</div>

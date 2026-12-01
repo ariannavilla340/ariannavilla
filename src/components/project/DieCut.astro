@@ -1,0 +1,136 @@
+---
+/**
+ * La pochoclera como pieza troquelada, en tres pasos: las piezas se desprenden del plano,
+ * se encastran según la numeración del troquel y el visor se usa con el celular.
+ */
+import { attr, html, en } from '../../i18n';
+import { tx } from '../../i18n/tx';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'diecut' }> }
+const { block: b } = Astro.props;
+const pic = (i: { src: string; w: number; h: number; alt: string }) => ({ src: i.src, width: i.w, height: i.h, ...attr('alt', i.alt), loading: 'lazy' as const, draggable: false });
+const W = b.flat.w, H = b.flat.h;
+/* recortes impresos que visten el modelo 3D (a: lentes, b: banda, c: separador, d: tapa) */
+/* gráfica de la maqueta impresa (scripts/visor-art.py): a = lentes, b = banda, c = separador, d = frente */
+const tex = Object.fromEntries(Object.entries({ a: 'lentes', b: 'banda', c: 'separador', d: 'frente' }).map(([k, f]) => [`data-tex-${k}`, `/img/p/nemo/visor/${f}.webp`]));
+const caps = [
+  tx('Las piezas, tal como salen de la pochoclera.', 'The pieces, just as they come out of the popcorn box.'),
+  tx('Se dan vuelta: la gráfica queda del lado de afuera.', 'Turn them over so the artwork ends up outside.'),
+  tx('La pieza de las lentes se dobla al medio.', 'The lens piece folds in half.'),
+  tx('Las lentes se ubican sobre la base de la banda.', 'The lenses go onto the base of the band.'),
+  tx('El separador entra en la base (1) y en las lentes (2).', 'The divider slots into the base (1) and the lenses (2).'),
+  tx('La banda se pliega alrededor y toma el separador (3).', 'The band folds around and catches the divider (3).'),
+  tx('El costado se cierra con la solapa en su ranura (4).', 'The side closes with the tab in its slot (4).'),
+  tx('La tapa cierra el lado donde va el celular.', 'The lid closes the end that holds the phone.'),
+  tx('Visor armado. Giralo para verlo o abrí la tapa para el celular.', 'Assembled viewer. Turn it around or open the lid for the phone.'),
+];
+---
+<div class="die" data-die data-step="0">
+  <div class="die__head" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+  </div>
+  <div class="die__tabs" role="group" {...attr('aria-label', 'Pasos', 'Steps')}>
+    {b.steps.map((s, i) => (
+      <button type="button" data-die-step={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{i + 1}</b><span><T t={s.name} /></span></button>
+    ))}
+  </div>
+  <div class="die__steps">
+    {b.steps.map((s, i) => (
+      <div class="die__info" data-die-panel={i} hidden={i !== 0}>
+        <img {...pic(s.icon)} />
+        <p class="txt" set:html={html(s.text)} />
+      </div>
+    ))}
+  </div>
+  <div class="die__stage" data-die-panel="0">
+    <div class="die__flat" style={`aspect-ratio:${W}/${H}`}>
+      <img class="die__whole" {...pic(b.flat)} />
+      <img class="die__holes" {...pic(b.holes)} />
+      {b.pieces.map((p, i) => (
+        <img class="die__piece" {...pic(p.image)} style={`left:${(p.x / W) * 100}%;top:${(p.y / H) * 100}%;width:${(p.w / W) * 100}%;--dx:${p.dx};--dy:${p.dy};--i:${i}`} />
+      ))}
+    </div>
+    <button type="button" class="die__btn" data-die-lift aria-pressed="false">
+      <span class="die__off"><T t={tx('Desprender las piezas', 'Punch out the pieces')} /></span><span class="die__on"><T t={tx('Volver a colocarlas', 'Put them back')} /></span>
+    </button>
+  </div>
+  <div class="die__stage" data-die-panel="1" hidden>
+    <div class="v3d" data-v3d data-state="start" {...tex}>
+      <div class="v3d__stage" data-v3d-stage tabindex="0" role="img" {...attr('aria-label', 'Modelo 3D del visor armado a partir de su plano. Arrastrá o usá las flechas para girarlo.', '3D model of the viewer built from its die drawing. Drag or use the arrow keys to turn it.')}>
+        <p class="v3d__wait"><T t={tx('Preparando el modelo 3D…', 'Preparing the 3D model…')} /></p>
+        <p class="v3d__fail"><T t={tx('Tu navegador no puede mostrar el modelo 3D. Abajo podés ver el plano con sus encastres.', 'Your browser can’t show the 3D model. The die drawing with its joints is below.')} /></p>
+        <span class="v3d__drag" aria-hidden="true">↔ <T t={tx('Arrastrá para girar', 'Drag to turn')} /></span>
+      </div>
+      <div class="v3d__caps" aria-live="polite">
+        {caps.map((c) => <p data-v3d-cap><T t={c} /></p>)}
+      </div>
+      <div class="v3d__ctl">
+        <button type="button" class="v3d__main" data-v3d-play>
+          <span class="v3d__l-start"><T t={tx('Armar el visor', 'Build the viewer')} /></span>
+          <span class="v3d__l-playing"><T t={tx('Pausar', 'Pause')} /></span>
+          <span class="v3d__l-paused"><T t={tx('Continuar', 'Continue')} /></span>
+          <span class="v3d__l-done"><T t={tx('Ver otra vez', 'Watch again')} /></span>
+        </button>
+        <input type="range" min="0" max="1000" value="0" data-v3d-range {...attr('aria-label', 'Avance del armado', 'Assembly progress')} />
+        <button type="button" class="v3d__sec" data-v3d-reset><T t={tx('Volver al inicio', 'Back to start')} /></button>
+        <button type="button" class="v3d__sec" data-v3d-lid aria-pressed="false" hidden><span class="v3d__shut"><T t={tx('Abrir la tapa', 'Open the lid')} /></span><span class="v3d__opened"><T t={tx('Cerrar la tapa', 'Close the lid')} /></span></button>
+      </div>
+    </div>
+    <details class="die__plan">
+      <summary><T t={tx('Ver el plano de encastres', 'See the joint drawing')} /></summary>
+      <div class="die__guide">
+        <img {...pic(b.guide)} />
+        {b.marks.map((m) => m.points.map(([x, y]) => <span class="die__mark" data-mark={m.n} style={`left:${x}%;top:${y}%`} aria-hidden="true">{m.n}</span>))}
+      </div>
+      <div class="die__pairs" role="group" {...attr('aria-label', 'Resaltar un encastre', 'Highlight a joint')}>
+        <span><T t={tx('Uní los números iguales:', 'Join matching numbers:')} /></span>
+        {b.marks.map((m) => <button type="button" data-die-pair={m.n} aria-pressed="false" {...attr('aria-label', `Encastre ${m.n}`, `Joint ${m.n}`)}>{m.n}</button>)}
+      </div>
+    </details>
+  </div>
+  <div class="die__stage" data-die-panel="2" hidden>
+    <button type="button" class="die__use zoomable" data-zoom {...attr('aria-label', `Ampliar: ${b.use.alt}`, `Enlarge: ${en(b.use.alt)}`)}><img {...pic(b.use)} /></button>
+    <p class="die__note"><T t={b.note} /></p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-die]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-die-step]')];
+    const lift = root.querySelector<HTMLButtonElement>('[data-die-lift]')!;
+    const setLift = (on: boolean) => { lift.setAttribute('aria-pressed', String(on)); root.classList.toggle('is-out', on); };
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      const n = t.dataset.dieStep!;
+      tabs.forEach((o) => o.setAttribute('aria-pressed', String(o === t)));
+      root.querySelectorAll<HTMLElement>('[data-die-panel]').forEach((p) => { p.hidden = p.dataset.diePanel !== n; });
+      root.dataset.step = n;
+      assemble(n === '1');
+    }));
+    /* el modelo 3D (y su librería) se cargan recién al tocar «Armá» */
+    const v3d = root.querySelector<HTMLElement>('[data-v3d]')!;
+    let model: Promise<{ start(): void; stop(): void } | null> | null = null;
+    const assemble = (on: boolean) => {
+      if (!on && !model) return;
+      model ??= import('../../scripts/visor3d').then((m) => m.mountVisor(v3d)).catch((e) => {
+        console.warn(e); v3d.classList.add('is-failed'); root.querySelector<HTMLDetailsElement>('.die__plan')!.open = true; return null;
+      });
+      model.then((m) => { if (on) m?.start(); else m?.stop(); });
+    };
+    lift.addEventListener('click', () => setLift(lift.getAttribute('aria-pressed') !== 'true'));
+    root.querySelector('.die__flat')!.addEventListener('click', () => lift.click());
+    const pairs = [...root.querySelectorAll<HTMLButtonElement>('[data-die-pair]')];
+    pairs.forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      pairs.forEach((o) => o.setAttribute('aria-pressed', String(o === b && on)));
+      root.querySelectorAll<HTMLElement>('[data-mark]').forEach((m) => m.classList.toggle('is-on', on && m.dataset.mark === b.dataset.diePair));
+    }));
+    /* la primera vez que entra en pantalla, las piezas se desprenden solas para mostrar de qué se trata */
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return;
+      root.querySelectorAll('img').forEach((i) => i.removeAttribute('loading'));
+      o.disconnect(); setTimeout(() => setLift(true), 700);
+    }, { threshold: 0.35 }).observe(root.querySelector('.die__flat')!);
+  });
+</script>

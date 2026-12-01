@@ -1,0 +1,29 @@
+---
+/**
+ * Carrusel de fotos oficiales: cada foto entra entera (sin recortes) y se amplía al tocarla.
+ * Con `loop`, avanza solo y sin fin (ver Loop.astro).
+ */
+import { attr, en, html } from '../../i18n';
+import T from '../T.astro';
+import Rail from '../Rail.astro';
+import Loop from './Loop.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'gallery' }> }
+const { block: b } = Astro.props;
+const Track = b.loop ? Loop : Rail;
+---
+<div class="gal">
+  <div class="gal__head" data-reveal>
+    <h2 class="h48"><T t={b.title} /></h2>
+    {b.text && <p class="txt" set:html={html(b.text)} />}
+  </div>
+  <Track es={b.title} en={en(b.title)} class="gal__rail">
+    {b.items.map((f) => (
+      <li class="gal__item" style={`--r:${(f.image.w / f.image.h).toFixed(4)}`}>
+        <button type="button" class="zoomable" data-zoom {...attr('aria-label', `Ampliar: ${f.image.alt}`, `Enlarge: ${en(f.image.alt)}`)}>
+          <img src={f.image.src} width={f.image.w} height={f.image.h} {...attr('alt', f.image.alt)} loading="lazy" draggable="false" style={f.pos ? `object-position:${f.pos}` : undefined} />
+        </button>
+      </li>
+    ))}
+  </Track>
+</div>

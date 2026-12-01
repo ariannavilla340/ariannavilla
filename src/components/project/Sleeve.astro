@@ -1,0 +1,55 @@
+---
+/**
+ * La faja en 3D, armada con las cuatro caras de su troquel: gira arrastrando y se despliega
+ * por sus hendidos (arriba · frente · abajo · dorso).
+ */
+import { attr, html, en } from '../../i18n';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'sleeve' }> }
+const { block: b } = Astro.props;
+const { top, front, bottom, back } = b.faces;
+const img = (f: typeof front) => ({ src: f.src, width: f.w, height: f.h, ...attr('alt', f.alt), loading: 'lazy' as const, draggable: false });
+---
+<div class="slv" data-sleeve style={`--rh:${front.h / front.w};--rd:${top.h / top.w}`}>
+  <div class="slv__head" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+  </div>
+  {b.placed && (
+    <div class="slv__switch" role="group" {...attr('aria-label', 'Elegir la vista', 'Choose a view')}>
+      <button type="button" data-mode="piece" aria-pressed="true"><T t="La faja en 3D" /></button>
+      <button type="button" data-mode="placed" aria-pressed="false"><T t="Puesta en el neceser" /></button>
+    </div>
+  )}
+  <div class="slv__panel slv__panel--piece" data-panel="piece">
+  <div class="slv__stage" tabindex="0" role="group" {...attr('aria-label', 'Faja en tres dimensiones: usá las flechas para girarla', 'Three-dimensional sleeve: use the arrow keys to turn it')}>
+    <div class="slv__box">
+      <div class="slv__face slv__front"><img {...img(front)} /><span class="slv__in"></span>
+        <div class="slv__face slv__top"><img {...img(top)} /><span class="slv__in"></span></div>
+        <div class="slv__face slv__bottom"><img {...img(bottom)} /><span class="slv__in"></span>
+          <div class="slv__face slv__back"><img {...img(back)} /><span class="slv__in"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slv__bar">
+    <div class="slv__views" role="group" {...attr('aria-label', 'Elegir la cara', 'Choose a side')}>
+      <button type="button" data-view="front" aria-pressed="true"><T t="Frente" /></button>
+      <button type="button" data-view="back" aria-pressed="false"><T t="Dorso" /></button>
+      <button type="button" data-view="top" aria-pressed="false"><T t="Arriba" /></button>
+      <button type="button" data-view="bottom" aria-pressed="false"><T t="Abajo" /></button>
+    </div>
+    <label class="slv__range"><span><T t="Desplegar" /></span><input type="range" min="0" max="100" value="0" data-open {...attr('aria-label', 'Desplegar la faja', 'Unfold the sleeve')} /></label>
+  </div>
+  <p class="slv__hint"><T t="Arrastrá la pieza para girarla y mové la barra para abrirla." /></p>
+  </div>
+  {b.placed && (
+    <div class="slv__panel slv__panel--placed" data-panel="placed" hidden>
+      <button type="button" class="slv__photo zoomable" data-zoom {...attr('aria-label', `Ampliar: ${b.placed.image.alt}`, `Enlarge: ${en(b.placed.image.alt)}`)}>
+        <img {...img(b.placed.image)} />
+      </button>
+      <p class="txt slv__caption" set:html={html(b.placed.text)} />
+    </div>
+  )}
+</div>

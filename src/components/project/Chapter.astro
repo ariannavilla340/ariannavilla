@@ -1,0 +1,13 @@
+---
+/** Apertura de capítulo: separa con claridad el trabajo grupal de la propuesta individual. */
+import { html } from '../../i18n';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'chapter' }> }
+const { block: b } = Astro.props;
+---
+<div class="chap" data-reveal>
+  <p class="chap__kicker"><T t={b.kicker} /></p>
+  <h2 class="chap__title"><T t={b.title} /></h2>
+  <p class="txt chap__text" set:html={html(b.text)} />
+</div>

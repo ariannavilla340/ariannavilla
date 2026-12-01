@@ -1,0 +1,49 @@
+---
+/**
+ * Botella con la etiqueta real envuelta sobre el vidrio: se elige el sabor y se gira arrastrando.
+ * La etiqueta es el archivo plano completo (360°); sus recortes transparentes dejan ver la botella.
+ */
+import { attr, html } from '../../i18n';
+import { tx } from '../../i18n/tx';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'bottle' }> }
+const { block: b } = Astro.props;
+---
+<div class="btl" data-bottle data-front={b.front} data-radius={b.fit.radius} data-bottom={b.fit.bottom} style={`--c:${b.flavors[0].color}`}>
+  <div class="btl__text" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+    <div class="btl__tabs" role="group" {...attr('aria-label', 'Elegir el sabor', 'Choose a flavour')}>
+      {b.flavors.map((f, i) => (
+        <button type="button" data-flavor={i} data-color={f.color} aria-pressed={i === 0 ? 'true' : 'false'} style={`--f:${f.color}`}><span>{f.name}</span></button>
+      ))}
+    </div>
+    <div class="btl__cards">
+      {b.flavors.map((f, i) => (
+        <div class="btl__card" data-card={i} hidden={i !== 0}>
+          <p class="btl__mood" lang="es">{f.mood}</p>
+          <p class="btl__blend"><T t={f.blend} /></p>
+          <p class="txt" set:html={html(f.text)} />
+        </div>
+      ))}
+    </div>
+  </div>
+  <figure class="btl__fig" data-reveal>
+    <div class="btl__stage" tabindex="0" role="img" {...attr('aria-label', 'Botella Suyu: arrastrá o usá las flechas para girarla', 'Suyu bottle: drag or use the arrow keys to turn it')}>
+      <img class="btl__glass" src={b.bottle.src} width={b.bottle.w} height={b.bottle.h} alt="" loading="lazy" draggable="false" />
+      <canvas class="btl__canvas" width={b.bottle.w} height={b.bottle.h}></canvas>
+      {b.flavors.map((f) => <img class="btl__label" src={f.label.src} width={f.label.w} height={f.label.h} alt="" loading="lazy" hidden />)}
+    </div>
+    <div class="btl__ctl">
+      <button type="button" data-angle="0" aria-pressed="true"><T t={tx('Frente', 'Front')} /></button>
+      <button type="button" data-angle="180" aria-pressed="false"><T t={tx('Dorso', 'Back')} /></button>
+    </div>
+    <figcaption><T t={tx('Arrastrá la botella para girarla', 'Drag the bottle to turn it')} /></figcaption>
+  </figure>
+</div>
+
+<script>
+  import { initBottles } from '../../scripts/bottle';
+  initBottles();
+</script>

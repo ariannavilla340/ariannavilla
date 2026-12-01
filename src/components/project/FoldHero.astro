@@ -1,0 +1,54 @@
+---
+/** Cabecera: el desplegable se pliega hasta la tapa, se abre, se da vuelta y hace lo mismo con el dorso. */
+import FoldModel from './FoldModel.astro';
+import { attr, en } from '../../i18n';
+import type { Img } from '../../data/proyectos/types';
+interface Props { front: Img[]; back: Img[]; alt: string }
+const { front, back, alt } = Astro.props;
+---
+<div class="fhero" data-fhero data-fill="0.56" role="img" {...attr('aria-label', alt)}>
+  <FoldModel front={front} back={back} />
+  <button type="button" class="fhero__pause" aria-pressed="false" {...attr('aria-label', 'Pausar la animación', 'Pause the animation')}><i></i></button>
+</div>
+
+<style is:global>
+  .fhero { position: relative; height: calc(608 * var(--u)); background: radial-gradient(120% 90% at 50% 38%, #efede8, #cfccc5); view-transition-name: project-hero; }
+  .fhero__pause { position: absolute; z-index: 3; right: max(14px, calc(26 * var(--u))); bottom: calc(106 * var(--u) * .5); width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgb(0 30 45 / .25); display: grid; place-items: center; }
+  .fhero__pause i { width: 10px; height: 12px; border-inline: 3px solid var(--blue); }
+  .fhero__pause[aria-pressed='true'] i { width: 0; height: 0; border-block: 7px solid transparent; border-left: 11px solid var(--blue); border-right: 0; margin-left: 3px; }
+  @media (max-width: 1023px) { .fhero { height: clamp(250px, 66vw, 520px); } .fhero__pause { bottom: 14px; right: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .fhero__pause { display: none; } }
+</style>
+
+<script>
+  import { Fold3D, calm } from '../../scripts/fold3d';
+  document.querySelectorAll<HTMLElement>('[data-fhero]').forEach((hero) => {
+    const model = new Fold3D(hero.querySelector<HTMLElement>('[data-f3d]')!);
+    const button = hero.querySelector<HTMLButtonElement>('.fhero__pause')!;
+    if (calm) return;
+    let paused = false, seen = true, step = 0, running = false;
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    /* frente abierto → cerrado en la tapa → abierto → se da vuelta → dorso → cerrado en la contratapa → … */
+    const steps = [
+      () => model.to({ p: 1 }, 3600), () => model.to({ p: 0 }, 2800), () => model.to({ turn: 1 }, 1300),
+      () => model.to({ p: 1 }, 3600), () => model.to({ p: 0 }, 2800), () => model.to({ turn: 0 }, 1300),
+    ];
+    const holds = [1900, 1400, 1100, 1900, 1400, 1100];
+    const loop = async () => {
+      if (running) return;
+      running = true;
+      while (!paused && seen) {
+        await steps[step]();
+        await wait(holds[step]);
+        step = (step + 1) % steps.length;
+      }
+      running = false;
+    };
+    button.addEventListener('click', () => {
+      paused = !paused;
+      button.setAttribute('aria-pressed', String(paused));
+      if (paused) { model.stop(); running = false; } else loop();
+    });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) setTimeout(loop, 1200); }, { threshold: 0.35 }).observe(hero);
+  });
+</script>

@@ -1,0 +1,36 @@
+---
+/** Isologo que se construye al aparecer y se transforma (vectorial) en isotipo. */
+import svg from '../../assets/ladob-isologo.svg?raw';
+import { attr, en } from '../../i18n';
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'brand' }> }
+const { block: b } = Astro.props;
+// trazos del Figma: los primeros 15 son las letras y los 3 siguientes, el símbolo (cuerpo, punto y paréntesis)
+const paths = [...svg.matchAll(/<path[^>]*?\sd="([^"]+)"[^>]*?fill="([^"]+)"/g)].map((m) => ({ d: m[1], fill: m[2] }));
+const word = paths.slice(0, 15);
+const symbol = paths.slice(15, 18);
+const startX = (d: string) => Number(d.slice(1).split(' ')[0]);
+const order = [...word].sort((a, z) => startX(a.d) - startX(z.d));
+---
+<div class="brandm" data-brandm>
+  <div class="brandm__text" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <Rich class="txt" text={b.text} />
+    <div class="brandm__tabs" role="group" {...attr('aria-label', 'Versión del logo', 'Logo version')}>
+      <button type="button" data-brandm-set="logo" aria-pressed="true"><T t="Isologo" /></button>
+      <button type="button" data-brandm-set="mark" aria-pressed="false"><T t="Isotipo" /></button>
+    </div>
+  </div>
+  <button type="button" class="brandm__stage" data-brandm-stage {...attr('aria-label', 'Transformar el isologo en isotipo', 'Turn the logo lockup into the symbol')}>
+    <svg viewBox="-4 -22 550 224" role="img" aria-label={b.alt} data-i18n="" data-es-aria-label={b.alt} data-en-aria-label={en(b.alt)}>
+      <g class="brandm__word">
+        {order.map((p, i) => <path d={p.d} fill={p.fill} style={`--i:${i}`} />)}
+      </g>
+      <g class="brandm__sym">
+        {symbol.map((p, i) => <path d={p.d} fill={p.fill} class={`brandm__s${i}`} />)}
+      </g>
+    </svg>
+  </button>
+</div>

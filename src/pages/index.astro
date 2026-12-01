@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Universe from '../components/home/Universe.astro';
+import Carousel from '../components/home/Carousel.astro';
+import Kit from '../components/home/Kit.astro';
+import { site } from '../data/site';
+import T from '../components/T.astro';
+import { attr } from '../i18n';
+import { tx } from '../i18n/tx';
+---
+<Base footer="dark" theme="white" intro>
+  <section class="hero">
+    <h1 class="sr-only">{site.name} — <T t="portfolio de diseño gráfico" /></h1>
+    <div class="hero__stage">
+      <picture>
+        <source media="(max-width: 820px)" srcset="/img/home/banner-mobile.webp" width="960" height="1230" />
+        <img class="hero__art" src="/img/home/banner.webp" width="1440" height="717" {...attr('alt', 'Escritorio creativo: tapete de corte, notas manuscritas, estampillas con fotos de Arianna y útiles de diseño')} fetchpriority="high" />
+      </picture>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="/img/home/hero-text-static.webp" />
+        <img class="hero__anim" data-hero-anim src="/img/home/hero-text.webp" width="968" height="348" alt="Born to create, raised by deadlines." fetchpriority="high" />
+      </picture>
+    </div>
+    <button type="button" class="replay" data-intro-replay>
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M6.6 2.8v4.1h4.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span><T t={tx('Ver intro', 'Replay intro')} /></span>
+    </button>
+  </section>
+  <div class="strip" aria-hidden="true"></div>
+  <Universe />
+  <Carousel />
+  <Kit />
+</Base>
+
+<style is:global>
+  .hero { position: relative; z-index: 2; height: calc(702 * var(--u)); overflow: hidden; background: var(--strip); }
+  .hero__stage { position: relative; width: 100%; height: 100%; max-width: calc(1440 * var(--u)); margin: 0 auto; }
+  .hero__stage picture { display: contents; }
+  .hero__art { width: 100%; height: calc(717 * var(--u)); object-fit: cover; object-position: top; animation: hero-in 1.4s var(--ease) both; }
+  /* posición del Figma (538×371 en 32,232), descontando el margen transparente recortado */
+  .hero__anim { position: absolute; left: calc(37.3 * var(--u)); top: calc(308.2 * var(--u)); width: calc(508.6 * var(--u)); height: auto; }
+  @keyframes hero-in { from { transform: scale(1.07); opacity: .2; } }
+  .strip { position: relative; z-index: 3; height: calc(62 * var(--u)); background: var(--strip) url(/img/home/strip.webp) repeat-x 0 0 / auto 100%; animation: strip 40s linear infinite; }
+  @keyframes strip { to { background-position-x: calc(-1440 * var(--u)); } }
+  /* discreto, al pie de la portada, con la misma forma de píldora que la navegación */
+  .replay { position: absolute; z-index: 3; right: max(14px, calc(26 * var(--u))); bottom: max(12px, calc(14 * var(--u))); display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px 0 13px; border-radius: 99px; background: rgb(255 255 255 / .86); color: var(--blue); font-size: 12px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 40 60 / .16); transition: background-color .3s, color .3s, transform .35s var(--ease); }
+  .replay svg { transition: transform .5s var(--ease); }
+  .replay:hover, .replay:focus-visible { background: var(--blue); color: #fff; transform: translateY(-2px); }
+  .replay:hover svg { transform: rotate(-120deg); }
+  .replay::after { content: ''; position: absolute; inset: -5px 0; }
+  @media (max-width: 1023px) {
+    .strip { height: 42px; }
+  }
+  /* Composición propia para celular y tablet vertical: texto animado arriba, collage abajo */
+  @media (max-width: 820px) {
+    .hero { height: min(128vw, 780px); }
+    .hero__art { height: 100%; object-fit: cover; object-position: center bottom; transform-origin: bottom; }
+    .hero__anim { left: 4%; right: 4%; margin-inline: auto; width: min(92%, 560px); top: clamp(94px, 29vw, 132px); }
+  }
+</style>

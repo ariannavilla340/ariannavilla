@@ -1,0 +1,29 @@
+---
+/**
+ * Carrusel infinito: avanza solo y sin cortes (la tira se repite), se puede arrastrar con el mouse
+ * o el dedo, mover con las flechas o el trackpad y pausar. Con "reducir movimiento" queda manual.
+ * Todas las fotos miden lo mismo de alto.
+ */
+import { attr, en } from '../../i18n';
+interface Props { es: string; en: string; class?: string }
+const { es, en: english, class: extra } = Astro.props;
+---
+<div class:list={['loop', extra]} data-loop>
+  <div class="loop__view" tabindex="0" role="group" {...attr('aria-roledescription', 'carrusel', 'carousel')} {...attr('aria-label', es, english)} data-loop-view>
+    <div class="loop__strip" data-loop-strip>
+      <ul class="loop__set" data-loop-set><slot /></ul>
+    </div>
+  </div>
+  <div class="rail__ctl loop__ctl">
+    <button type="button" class="rail__nav" data-loop-prev {...attr('aria-label', 'Anterior', 'Previous')}><svg viewBox="0 0 24 46" aria-hidden="true"><path d="M20 4 5 23l15 19" /></svg></button>
+    <button type="button" class="loop__play" data-loop-play aria-label="Pausar el movimiento">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="loop__i-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" /><path class="loop__i-play" d="M8 5l11 7-11 7z" /></svg>
+    </button>
+    <button type="button" class="rail__nav" data-loop-next {...attr('aria-label', 'Siguiente', 'Next')}><svg viewBox="0 0 24 46" aria-hidden="true"><path d="m4 4 15 19L4 42" /></svg></button>
+  </div>
+</div>
+
+<script>
+  import { initLoops } from '../../scripts/loop';
+  initLoops();
+</script>

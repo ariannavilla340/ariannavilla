@@ -1,0 +1,124 @@
+---
+import { universe } from '../../data/home';
+import { html, attr, en } from '../../i18n';
+import T from '../T.astro';
+import { tx } from '../../i18n/tx';
+import Rich from '../Rich.astro';
+// posición de los números sobre el muñeco (px del Figma, relativos a la caja 616×874)
+const badges = [[268, 303], [452, 338], [471, 616], [500, 684]];
+---
+<section class="uni" id="universo" aria-labelledby="uni-title">
+  <img class="uni__stroke uni__stroke--a" src="/img/home/stroke-a.webp" alt="" aria-hidden="true" />
+  <div class="uni__bg" aria-hidden="true"></div>
+  <img class="uni__stroke uni__stroke--b" src="/img/home/stroke-b.webp" alt="" aria-hidden="true" loading="lazy" />
+  <img class="uni__stroke uni__stroke--c" src="/img/home/stroke-c.webp" alt="" aria-hidden="true" loading="lazy" />
+  <div class="canvas uni__canvas">
+    <div class="uni__head" data-reveal>
+      {/* en el celular el título corta siempre igual: «Mi universo» / «creativo» */}
+      <h2 id="uni-title"><T t={tx('Mi universo', 'My creative')} /> <br class="uni__br" /><T t={tx('creativo', 'universe')} /></h2>
+      <p class="uni__sub"><T t={universe.subtitle} /></p>
+    </div>
+    <div class="doll" data-reveal>
+      <img src="/img/home/doll.webp" width="616" height="874" {...attr('alt', 'Muñeca coleccionable “Meet the Designer” de Arianna, con su compu, tablet, kit de mate y apps de diseño')} />
+      {badges.map(([x, y], i) => (
+        <button class="doll__badge" type="button" data-card={i} style={`left:${(x / 616) * 100}%;top:${(y / 874) * 100}%`} {...attr('aria-label', `Ver tarjeta ${i + 1}: ${universe.cards[i].title}`, `See card ${i + 1}: ${en(universe.cards[i].title)}`)}>{i + 1}</button>
+      ))}
+    </div>
+    <div class="uni__col">
+      <Rich class="uni__body" text={universe.body} />
+      <div class="uni__cardsWrap" data-reveal>
+        <ol class="uni__cards" data-cards tabindex="0" {...attr('aria-label', 'Quién soy, en cuatro tarjetas')}>
+          {universe.cards.map((c, i) => (
+            <li class="ucard">
+              <h3>{i + 1}. <T t={c.title} /></h3>
+              <p set:html={html(c.text)} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      <a class="btn uni__more" href="/sobre-mi/"><T t="Ver más" /></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-cards]')!;
+  const items = [...list.children] as HTMLElement[];
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const card = items[Number(b.dataset.card)];
+      list.scrollTo({ left: card.offsetLeft - items[0].offsetLeft, behavior: 'smooth' });
+      items.forEach((c) => c.classList.toggle('is-pick', c === card));
+      const r = list.getBoundingClientRect();
+      if (r.bottom > innerHeight || r.top < 0) list.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }),
+  );
+  /* arrastrar con el mouse */
+  let startX = 0, startLeft = 0, down = false;
+  list.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; startX = e.clientX; startLeft = list.scrollLeft; list.setPointerCapture(e.pointerId); list.classList.add('is-drag'); });
+  list.addEventListener('pointermove', (e) => { if (down) list.scrollLeft = startLeft - (e.clientX - startX); });
+  const up = () => { down = false; list.classList.remove('is-drag'); };
+  list.addEventListener('pointerup', up); list.addEventListener('pointercancel', up);
+</script>
+
+<style is:global>
+  .uni { position: relative; height: calc(802 * var(--u)); color: #fff; z-index: 1; }
+  .uni__bg { position: absolute; inset: 0; background: var(--pink); z-index: -2; }
+  .uni__stroke { position: absolute; pointer-events: none; max-width: none; --inset: max(0px, calc((100cqw - 1440 * var(--u)) / 2)); }
+  .uni__stroke--a { left: calc(var(--inset) + 653 * var(--u)); top: calc(-422 * var(--u)); width: calc(787 * var(--u)); z-index: -1; }
+  .uni__stroke--b { left: 0; top: calc(577 * var(--u)); width: calc(218 * var(--u)); z-index: 1; }
+  .uni__stroke--c { right: 0; top: calc(641 * var(--u)); width: calc(267 * var(--u)); z-index: 1; }
+  .uni__canvas { height: 100%; z-index: 2; }
+  .uni__head { position: absolute; left: calc(733 * var(--u)); top: calc(132 * var(--u)); }
+  .uni__head h2 { font-size: calc(26 * var(--u)); text-transform: uppercase; }
+  .uni__br { display: none; }
+  .uni__sub { font-size: calc(18 * var(--u)); font-weight: 600; margin-top: calc(1 * var(--u)); }
+  .doll { position: absolute; left: calc(107 * var(--u)); top: calc(-31 * var(--u)); width: calc(616 * var(--u)); }
+  .doll > img { width: 100%; }
+  .doll__badge { position: absolute; width: calc(19 * var(--u)); height: calc(19 * var(--u)); min-width: 22px; min-height: 22px; translate: -50% -50%; border-radius: 50%; background: var(--sky); color: var(--blue); font-size: max(11px, calc(11 * var(--u))); font-weight: 700; display: grid; place-items: center; transition: width .3s var(--ease), height .3s var(--ease), font-size .3s; }
+  .doll__badge::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--sky); animation: ping 2.4s var(--ease) infinite; }
+  .doll__badge::after { content: ''; position: absolute; inset: -10px; }
+  .doll__badge:hover, .doll__badge:focus-visible { width: calc(33 * var(--u)); height: calc(33 * var(--u)); font-size: calc(18 * var(--u)); }
+  @keyframes ping { 0% { transform: scale(.8); opacity: .9; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+  .uni__col { position: absolute; left: calc(733 * var(--u)); top: calc(195 * var(--u)); width: calc(535 * var(--u)); }
+  .uni__body { width: calc(310 * var(--u)); font-size: max(12px, calc(15 * var(--u))); min-height: calc(240 * var(--u)); }
+  .uni__cardsWrap { position: relative; width: calc(535 * var(--u)); }
+  .uni__cardsWrap::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: calc(60 * var(--u)); background: linear-gradient(90deg, rgb(226 66 150 / 0), var(--pink)); pointer-events: none; }
+  .uni__cards { list-style: none; margin: 0; padding: 0; display: flex; gap: calc(20 * var(--u)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
+  .uni__cards.is-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .uni__cards::after { content: ''; flex: 0 0 calc(101 * var(--u)); }
+  .ucard { flex: 0 0 calc(414 * var(--u)); min-height: calc(200 * var(--u)); scroll-snap-align: start; border-radius: calc(30 * var(--u)); background: var(--blue); padding: calc(30 * var(--u)) calc(27 * var(--u)) calc(24 * var(--u)); transition: transform .35s var(--ease), box-shadow .35s; }
+  .ucard.is-pick { box-shadow: inset 0 0 0 3px var(--sky); }
+  .ucard h3 { font-size: max(15px, calc(18 * var(--u))); text-transform: uppercase; margin-bottom: calc(11 * var(--u)); }
+  .ucard p { font-size: max(12px, calc(15 * var(--u))); }
+  .uni__more { margin: calc(29 * var(--u)) 0 0 calc(5 * var(--u)); width: calc(194 * var(--u)); min-width: 120px; }
+
+  @media (max-width: 1023px) {
+    .uni { height: auto; padding: 56px 0 90px; }
+    .uni__canvas { width: auto; height: auto; display: flex; flex-direction: column; max-width: 640px; }
+    .uni__head, .uni__col, .doll { position: static; }
+    .uni__head { padding: 0 24px; }
+    .uni__head h2 { font-size: clamp(26px, 8vw, 38px); line-height: 1.08; }
+    .uni__br { display: inline; }
+    .uni__sub { font-size: 18px; margin-top: 4px; }
+    /* el blister está girado dentro de su imagen (el sólido queda 1,65 % a la derecha del centro):
+       se compensa para centrarlo a la vista, con los dos márgenes parejos */
+    .doll { position: relative; left: auto; top: auto; align-self: flex-start; --w: min(108%, 500px); width: var(--w); margin: 6px 0 6px calc(50% - var(--w) * .5165); }
+    .uni { overflow-x: clip; }
+    .doll__badge { width: 28px; height: 28px; font-size: 14px; }
+    .doll__badge:hover, .doll__badge:focus-visible { width: 34px; height: 34px; font-size: 16px; }
+    .uni__col { width: auto; }
+    .uni__body { width: auto; font-size: 16px; line-height: 1.4; padding: 0 24px; margin-bottom: 40px; }
+    .uni__cardsWrap { width: auto; }
+    .uni__cardsWrap::after { display: none; }
+    .uni__cards { gap: 14px; padding: 0 24px; scroll-padding: 0 24px; }
+    .uni__cards::after { flex-basis: 10px; }
+    .ucard { flex-basis: min(82%, 414px); padding: 26px 22px; border-radius: 28px; min-height: 0; }
+    .ucard h3 { font-size: 17px; margin-bottom: 10px; }
+    .ucard p { font-size: 15px; line-height: 1.35; }
+    .uni__more { margin: 26px 24px 0; width: 200px; height: 46px; font-size: 16px; }
+    .uni__stroke--a { display: none; }
+    .uni__stroke--b { width: 90px; top: auto; bottom: -60px; }
+    .uni__stroke--c { width: 120px; top: auto; bottom: -50px; }
+  }
+</style>

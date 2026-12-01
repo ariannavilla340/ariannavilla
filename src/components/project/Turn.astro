@@ -1,0 +1,83 @@
+---
+/**
+ * Visor giratorio de los productos.
+ * Caja: volumen 3D real, armado con las seis caras de su troquel; se gira arrastrando (mouse o dedo).
+ * Envase: de él solo existen el frente y el dorso, así que se alternan; no se inventan laterales.
+ * Mockup 360°: solo si la carpeta `spin` tiene las vistas reales de un giro (mínimo 12 imágenes
+ * numeradas, misma cámara y mismo tamaño). Nunca se deforma ni se interpola una imagen fija.
+ */
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { attr, html } from '../../i18n';
+import { tx } from '../../i18n/tx';
+import T from '../T.astro';
+import type { Turn } from '../../data/proyectos/types';
+interface Props { items: Turn[]; title?: string; hint?: string }
+const { items, title = tx('Miralos de todos lados', 'See them from every side'), hint = tx('Arrastrá cada caja para girarla. En «Envase» girás el envase de frente a dorso.', 'Drag each box to turn it. «Container» turns the container from front to back.') } = Astro.props;
+const FACES = ['front', 'right', 'back', 'left', 'top', 'bottom'] as const;
+const SIDES = ['front', 'right', 'back', 'left'] as const;
+const single = items.length === 1;
+const MIN_FRAMES = 12;
+const framesOf = (dir?: string) => {
+  if (!dir) return [];
+  const at = join(process.cwd(), 'public', dir);
+  if (!existsSync(at)) return [];
+  const files = readdirSync(at).filter((f) => /\.(webp|avif|jpe?g|png)$/i.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  return files.length >= MIN_FRAMES ? files.map((f) => `${dir}/${f}`) : [];
+};
+const list = items.map((p) => ({ ...p, frames: framesOf(p.spin) }));
+const anySpin = list.some((p) => p.frames.length);
+---
+<div class:list={['turn', 'sheet', { 'turn--one': single }]}>
+  <div class="turn__head" data-reveal>
+    <h4 class="turn__title"><T t={title} /></h4>
+    <p class="turn__hint" set:html={html(anySpin ? tx('Arrastrá para girar cada producto y mirarlo desde todos sus ángulos. También podés ver su caja y su envase.', 'Drag to turn each product and see it from every angle. You can also view its box and container.') : hint)} />
+  </div>
+  <ul class="turn__list">
+    {list.map((p) => (
+      <li class:list={['turn__item', { 'is-open': !p.box.top }]}  data-turn data-env={p.pack ? p.id : undefined} data-view={p.frames.length ? 'spin' : 'box'} style={`--c:${p.color};--w:${p.box.w};--h:${p.box.h};--d:${p.box.d};--ph:${p.pack?.h ?? 0}`} data-reveal>
+        {!single && <p class="turn__name">{p.name}</p>}
+        <div class="turn__stage" tabindex="0" role="group" {...attr('aria-label', `${p.name}: arrastrá o usá las flechas para girar`, `${p.name}: drag or use the arrow keys to turn`)}>
+          {p.frames.length > 0 && (
+            <div class="turn__spin" data-frames={JSON.stringify(p.frames)}>
+              <img src={p.frames[0]} {...attr('alt', `${p.name}: mockup del producto, vista giratoria`, `${p.name}: product mock-up, rotating view`)} loading="lazy" draggable="false" />
+            </div>
+          )}
+          <div class="turn__scene">
+            <div class="turn__box">
+              {FACES.filter((f) => p.box[f]).map((f) => (
+                <span class={`turn__face turn__face--${f}`}><img src={p.box[f]!.src} width={p.box[f]!.w} height={p.box[f]!.h} {...attr('alt', p.box[f]!.alt)} loading="lazy" draggable="false" /><i></i></span>
+              ))}
+              {!p.box.top && SIDES.map((f) => <span class={`turn__face turn__face--${f} turn__inside`} aria-hidden="true"></span>)}
+              {!p.box.bottom && <span class="turn__face turn__face--bottom turn__floor" aria-hidden="true"></span>}
+            </div>
+          </div>
+          {p.pack && <div class="turn__env" data-env-host aria-hidden="true"></div>}
+          {p.pack && (
+            <div class="turn__pack">
+              <img class="turn__pf" src={p.pack.front.src} width={p.pack.front.w} height={p.pack.front.h} {...attr('alt', p.pack.front.alt)} loading="lazy" draggable="false" />
+              <img class="turn__pb" src={p.pack.back.src} width={p.pack.back.w} height={p.pack.back.h} {...attr('alt', p.pack.back.alt)} loading="lazy" draggable="false" />
+            </div>
+          )}
+        </div>
+        <div class="turn__ctl">
+          {p.pack && <div class="turn__seg" role="group" {...attr('aria-label', 'Elegir qué mirar', 'Choose what to look at')}>
+            {p.frames.length > 0 && <button type="button" data-turn-view="spin" aria-pressed="true">360°</button>}
+            <button type="button" data-turn-view="box" aria-pressed={String(!p.frames.length)}><T t={tx('Caja', 'Box')} /></button>
+            <button type="button" data-turn-view="pack" aria-pressed="false"><T t={tx('Envase', 'Container')} /></button>
+          </div>}
+          <div class="turn__row">
+            <button type="button" class="turn__icon" data-turn-step="-1" {...attr('aria-label', 'Girar a la izquierda', 'Turn left')}>←</button>
+            <button type="button" class="turn__reset" data-turn-reset><T t={tx('Volver al frente', 'Back to front')} /></button>
+            <button type="button" class="turn__icon" data-turn-step="1" {...attr('aria-label', 'Girar a la derecha', 'Turn right')}>→</button>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { initTurns } from '../../scripts/turn';
+  initTurns();
+</script>

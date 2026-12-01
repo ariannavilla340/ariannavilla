@@ -1,0 +1,310 @@
+{
+ "gato": [
+  {
+   "src": "/img/mockups/gato-0.webp",
+   "w": 1693,
+   "h": 920,
+   "small": "/img/mockups/gato-0-s.webp",
+   "sw": 957
+  },
+  {
+   "src": "/img/mockups/gato-1.webp",
+   "w": 1693,
+   "h": 920,
+   "small": "/img/mockups/gato-1-s.webp",
+   "sw": 957
+  },
+  {
+   "src": "/img/mockups/gato-2.webp",
+   "w": 1693,
+   "h": 920,
+   "small": "/img/mockups/gato-2-s.webp",
+   "sw": 957
+  },
+  {
+   "src": "/img/mockups/gato-3.webp",
+   "w": 1693,
+   "h": 920,
+   "small": "/img/mockups/gato-3-s.webp",
+   "sw": 957
+  }
+ ],
+ "tarot": [
+  {
+   "src": "/img/mockups/tarot-0.webp",
+   "w": 920,
+   "h": 920,
+   "small": "/img/mockups/tarot-0-s.webp",
+   "sw": 520
+  },
+  {
+   "src": "/img/mockups/tarot-1.webp",
+   "w": 1630,
+   "h": 920,
+   "small": "/img/mockups/tarot-1-s.webp",
+   "sw": 922
+  },
+  {
+   "src": "/img/mockups/tarot-2.webp",
+   "w": 770,
+   "h": 920,
+   "small": "/img/mockups/tarot-2-s.webp",
+   "sw": 435
+  },
+  {
+   "src": "/img/mockups/tarot-3.webp",
+   "w": 1630,
+   "h": 920,
+   "small": "/img/mockups/tarot-3-s.webp",
+   "sw": 922
+  },
+  {
+   "src": "/img/mockups/tarot-4.webp",
+   "w": 667,
+   "h": 503,
+   "small": "/img/mockups/tarot-4-s.webp",
+   "sw": 667
+  },
+  {
+   "src": "/img/mockups/tarot-5.webp",
+   "w": 1630,
+   "h": 920,
+   "small": "/img/mockups/tarot-5-s.webp",
+   "sw": 922
+  },
+  {
+   "src": "/img/mockups/tarot-6.webp",
+   "w": 1630,
+   "h": 920,
+   "small": "/img/mockups/tarot-6-s.webp",
+   "sw": 922
+  },
+  {
+   "src": "/img/mockups/tarot-7.webp",
+   "w": 667,
+   "h": 508,
+   "small": "/img/mockups/tarot-7-s.webp",
+   "sw": 667
+  },
+  {
+   "src": "/img/mockups/tarot-8.webp",
+   "w": 1630,
+   "h": 920,
+   "small": "/img/mockups/tarot-8-s.webp",
+   "sw": 922
+  }
+ ],
+ "raices": [
+  {
+   "src": "/img/mockups/raices-0.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-0-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-1.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-1-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-2.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-2-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-3.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-3-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-4.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-4-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-5.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-5-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-6.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-6-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-7.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-7-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-8.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-8-s.webp",
+   "sw": 933
+  },
+  {
+   "src": "/img/mockups/raices-9.webp",
+   "w": 1651,
+   "h": 920,
+   "small": "/img/mockups/raices-9-s.webp",
+   "sw": 933
+  }
+ ],
+ "jardin": [
+  {
+   "src": "/img/mockups/jardin-0.webp",
+   "w": 1636,
+   "h": 920,
+   "small": "/img/mockups/jardin-0-s.webp",
+   "sw": 924
+  },
+  {
+   "src": "/img/mockups/jardin-1.webp",
+   "w": 1636,
+   "h": 920,
+   "small": "/img/mockups/jardin-1-s.webp",
+   "sw": 924
+  },
+  {
+   "src": "/img/mockups/jardin-2.webp",
+   "w": 1636,
+   "h": 920,
+   "small": "/img/mockups/jardin-2-s.webp",
+   "sw": 924
+  },
+  {
+   "src": "/img/mockups/jardin-3.webp",
+   "w": 1636,
+   "h": 920,
+   "small": "/img/mockups/jardin-3-s.webp",
+   "sw": 924
+  }
+ ],
+ "afrodita": [
+  {
+   "src": "/img/mockups/afrodita-0.webp",
+   "w": 1228,
+   "h": 920,
+   "small": "/img/mockups/afrodita-0-s.webp",
+   "sw": 694
+  },
+  {
+   "src": "/img/mockups/afrodita-1.webp",
+   "w": 1228,
+   "h": 920,
+   "small": "/img/mockups/afrodita-1-s.webp",
+   "sw": 694
+  },
+  {
+   "src": "/img/mockups/afrodita-2.webp",
+   "w": 1628,
+   "h": 920,
+   "small": "/img/mockups/afrodita-2-s.webp",
+   "sw": 920
+  },
+  {
+   "src": "/img/mockups/afrodita-3.webp",
+   "w": 1229,
+   "h": 920,
+   "small": "/img/mockups/afrodita-3-s.webp",
+   "sw": 695
+  },
+  {
+   "src": "/img/mockups/afrodita-4.webp",
+   "w": 1229,
+   "h": 920,
+   "small": "/img/mockups/afrodita-4-s.webp",
+   "sw": 695
+  },
+  {
+   "src": "/img/mockups/afrodita-5.webp",
+   "w": 1228,
+   "h": 920,
+   "small": "/img/mockups/afrodita-5-s.webp",
+   "sw": 694
+  },
+  {
+   "src": "/img/mockups/afrodita-6.webp",
+   "w": 1628,
+   "h": 920,
+   "small": "/img/mockups/afrodita-6-s.webp",
+   "sw": 920
+  },
+  {
+   "src": "/img/mockups/afrodita-7.webp",
+   "w": 1228,
+   "h": 920,
+   "small": "/img/mockups/afrodita-7-s.webp",
+   "sw": 694
+  },
+  {
+   "src": "/img/mockups/afrodita-8.webp",
+   "w": 1229,
+   "h": 920,
+   "small": "/img/mockups/afrodita-8-s.webp",
+   "sw": 695
+  }
+ ],
+ "animales": [
+  {
+   "src": "/img/mockups/animales-0.webp",
+   "w": 2262,
+   "h": 920,
+   "small": "/img/mockups/animales-0-s.webp",
+   "sw": 1278
+  },
+  {
+   "src": "/img/mockups/animales-1.webp",
+   "w": 1137,
+   "h": 920,
+   "small": "/img/mockups/animales-1-s.webp",
+   "sw": 643
+  },
+  {
+   "src": "/img/mockups/animales-2.webp",
+   "w": 2262,
+   "h": 920,
+   "small": "/img/mockups/animales-2-s.webp",
+   "sw": 1278
+  }
+ ],
+ "tecnicas": [
+  {
+   "src": "/img/mockups/tecnicas-0.webp",
+   "w": 1227,
+   "h": 920,
+   "small": "/img/mockups/tecnicas-0-s.webp",
+   "sw": 693
+  },
+  {
+   "src": "/img/mockups/tecnicas-1.webp",
+   "w": 867,
+   "h": 920,
+   "small": "/img/mockups/tecnicas-1-s.webp",
+   "sw": 490
+  },
+  {
+   "src": "/img/mockups/tecnicas-2.webp",
+   "w": 893,
+   "h": 920,
+   "small": "/img/mockups/tecnicas-2-s.webp",
+   "sw": 504
+  }
+ ]
+}

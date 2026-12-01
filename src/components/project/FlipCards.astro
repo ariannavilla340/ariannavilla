@@ -1,0 +1,70 @@
+---
+/** Piezas de dos caras (postales): con mouse se dan vuelta al pasar por encima; con el dedo, al tocarlas. */
+import { attr, en } from '../../i18n';
+import T from '../T.astro';
+import { tx } from '../../i18n/tx';
+import type { FlipCardData } from '../../data/proyectos/types';
+interface Props { items: FlipCardData[]; kind?: 'card' }
+const { items, kind } = Astro.props;
+const card = kind === 'card';
+---
+<div class:list={['story__media', 'flips', { 'flips--one': items.length === 1 }]} data-reveal>
+  {items.map((c) => (
+    <figure class="flips__item">
+      <button type="button" class="pcard" data-flipcard aria-pressed="false" style={`aspect-ratio:${c.front.w}/${c.front.h}`}
+        {...attr('aria-label', `Dar vuelta la ${card ? 'tarjeta' : 'postal'}: ${c.front.alt}`, `Flip the ${card ? 'card' : 'postcard'}: ${en(c.front.alt)}`)}>
+        <span class="pcard__in">
+          <img class="pcard__face" src={c.front.src} width={c.front.w} height={c.front.h} {...attr('alt', c.front.alt)} loading="lazy" draggable="false" />
+          <img class="pcard__face pcard__face--back" src={c.back.src} width={c.back.w} height={c.back.h} {...attr('alt', c.back.alt)} loading="lazy" draggable="false" />
+        </span>
+      </button>
+      <figcaption><T t={c.label} /></figcaption>
+    </figure>
+  ))}
+  <p class="flips__hint">
+    <span class="flips__mouse"><T t={card ? tx('Pasá el mouse por la tarjeta para ver su dorso', 'Hover over the card to see its back') : tx('Pasá el mouse por una postal para ver su dorso', 'Hover over a postcard to see its back')} /></span>
+    <span class="flips__touch"><T t={card ? tx('Tocá la tarjeta para darla vuelta', 'Tap the card to flip it') : tx('Tocá una postal para darla vuelta', 'Tap a postcard to flip it')} /></span>
+  </p>
+</div>
+
+<style is:global>
+  .story__media.flips { --cols: 2; grid-template-columns: repeat(2, minmax(0, calc(350 * var(--u)))); justify-content: center; row-gap: calc(14 * var(--u)); }
+  .flips__item { margin: 0; text-align: center; }
+  .story__media.flips--one { grid-template-columns: minmax(0, calc(620 * var(--u))); }
+  .flips__item figcaption { margin-top: calc(14 * var(--u)); color: var(--sky); font-weight: 600; font-size: max(12px, calc(15 * var(--u))); }
+  .flips__hint { grid-column: 1 / -1; text-align: center; font-size: max(12px, calc(13 * var(--u))); opacity: .8; margin: 0; }
+  .flips__touch { display: none; }
+  .pcard { position: relative; display: block; width: 100%; padding: 0; perspective: 1500px; -webkit-tap-highlight-color: transparent; border-radius: 3.5% / 2.4%; }
+  .pcard__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.45, .05, .2, 1); }
+  .pcard__face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 3.5% / 2.4%; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 14px 30px rgb(0 28 44 / .32), 0 2px 5px rgb(0 28 44 / .22); transform: translateZ(.5px); }
+  .pcard__face--back { transform: rotateY(180deg) translateZ(.5px); }
+  .pcard[aria-pressed='true'] .pcard__in { transform: rotateY(180deg); }
+  /* al girar se despega apenas de la mesa */
+  .pcard.is-turning { animation: lift .85s ease-in-out; }
+  @keyframes lift { 45% { translate: 0 -10px; scale: 1.035; } }
+  @media (hover: hover) and (pointer: fine) {
+    .pcard:hover .pcard__in { transform: rotateY(180deg); }
+    .pcard:hover { animation: lift .85s ease-in-out; }
+  }
+  @media (hover: none) { .flips__mouse { display: none; } .flips__touch { display: inline; } }
+  @media (max-width: 1023px) {
+    .story__media.flips { grid-template-columns: repeat(2, minmax(0, 320px)); gap: 12px; padding: 0 16px; }
+    .flips__item figcaption { font-size: 14px; margin-top: 10px; }
+    .story__media.flips--one { grid-template-columns: minmax(0, 520px); }
+    .flips__hint { font-size: 13px; }
+  }
+</style>
+
+<script>
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  document.querySelectorAll<HTMLButtonElement>('[data-flipcard]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      /* con mouse el giro lo maneja el paso por encima; el clic queda para teclado y dedo */
+      if (hover.matches && e.detail !== 0) return;
+      card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'));
+      card.classList.remove('is-turning'); void card.offsetWidth; card.classList.add('is-turning');
+    });
+    card.addEventListener('animationend', () => card.classList.remove('is-turning'));
+    if (hover.matches) card.addEventListener('pointerleave', () => card.setAttribute('aria-pressed', 'false'));
+  });
+</script>

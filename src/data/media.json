@@ -1,0 +1,966 @@
+{
+ "afrodita/graf-conchas": [
+  157,
+  1082
+ ],
+ "afrodita/graf-corazones-a": [
+  134,
+  545
+ ],
+ "afrodita/graf-corazones-b": [
+  147,
+  394
+ ],
+ "afrodita/graf-trazo-a": [
+  2139,
+  134
+ ],
+ "afrodita/graf-trazo-b": [
+  319,
+  86
+ ],
+ "afrodita/guardas1": [
+  1400,
+  1048
+ ],
+ "afrodita/guardas2": [
+  1400,
+  1048
+ ],
+ "afrodita/hero": [
+  2400,
+  1015
+ ],
+ "afrodita/libro-guardas1": [
+  1600,
+  607
+ ],
+ "afrodita/libro-guardas2": [
+  1600,
+  607
+ ],
+ "afrodita/tapa": [
+  2000,
+  1130
+ ],
+ "animales/hero": [
+  2400,
+  1015
+ ],
+ "animales/panel1": [
+  553,
+  553
+ ],
+ "animales/panel10": [
+  553,
+  553
+ ],
+ "animales/panel2": [
+  553,
+  553
+ ],
+ "animales/panel3": [
+  553,
+  553
+ ],
+ "animales/panel4": [
+  553,
+  553
+ ],
+ "animales/panel5": [
+  553,
+  553
+ ],
+ "animales/panel6": [
+  553,
+  553
+ ],
+ "animales/panel7": [
+  553,
+  553
+ ],
+ "animales/panel8": [
+  553,
+  553
+ ],
+ "animales/panel9": [
+  553,
+  553
+ ],
+ "jardin/estampilla-jacinto": [
+  393,
+  572
+ ],
+ "jardin/estampilla-loto": [
+  393,
+  572
+ ],
+ "jardin/estampilla-nomeolvides": [
+  393,
+  572
+ ],
+ "jardin/estampilla-pensamientos": [
+  393,
+  572
+ ],
+ "jardin/flor-jacinto": [
+  500,
+  620
+ ],
+ "jardin/flor-loto": [
+  500,
+  620
+ ],
+ "jardin/flor-nomeolvides": [
+  500,
+  620
+ ],
+ "jardin/flor-pensamientos": [
+  500,
+  620
+ ],
+ "jardin/hero": [
+  2400,
+  1015
+ ],
+ "jardin/jacinto-1": [
+  495,
+  747
+ ],
+ "jardin/jacinto-2": [
+  495,
+  747
+ ],
+ "jardin/jacinto-3": [
+  495,
+  747
+ ],
+ "jardin/loto-1": [
+  495,
+  747
+ ],
+ "jardin/loto-2": [
+  495,
+  747
+ ],
+ "jardin/loto-3": [
+  495,
+  747
+ ],
+ "jardin/nomeolvides-1": [
+  495,
+  747
+ ],
+ "jardin/nomeolvides-2": [
+  495,
+  747
+ ],
+ "jardin/nomeolvides-3": [
+  495,
+  747
+ ],
+ "jardin/pensamientos-1": [
+  495,
+  747
+ ],
+ "jardin/pensamientos-2": [
+  495,
+  747
+ ],
+ "jardin/pensamientos-3": [
+  495,
+  747
+ ],
+ "jardin/postal-jacinto-dorso": [
+  900,
+  1351
+ ],
+ "jardin/postal-jacinto-frente": [
+  900,
+  1351
+ ],
+ "jardin/postal-jacinto-macro": [
+  900,
+  1351
+ ],
+ "jardin/postal-loto-dorso": [
+  900,
+  1351
+ ],
+ "jardin/postal-loto-frente": [
+  900,
+  1351
+ ],
+ "jardin/postal-loto-macro": [
+  900,
+  1351
+ ],
+ "jardin/postal-nomeolvides-dorso": [
+  900,
+  1351
+ ],
+ "jardin/postal-nomeolvides-frente": [
+  900,
+  1351
+ ],
+ "jardin/postal-nomeolvides-macro": [
+  900,
+  1351
+ ],
+ "jardin/postal-pensamientos-dorso": [
+  900,
+  1351
+ ],
+ "jardin/postal-pensamientos-frente": [
+  900,
+  1351
+ ],
+ "jardin/postal-pensamientos-macro": [
+  900,
+  1351
+ ],
+ "jardin/postales": [
+  622,
+  287
+ ],
+ "jardin/regalo": [
+  1628,
+  1575
+ ],
+ "jardin/sobre-bolsillo": [
+  1000,
+  926
+ ],
+ "jardin/sobre-jacinto-interior": [
+  1000,
+  926
+ ],
+ "jardin/sobre-jacinto-solapa": [
+  1000,
+  926
+ ],
+ "jardin/sobre-loto-interior": [
+  1000,
+  926
+ ],
+ "jardin/sobre-loto-solapa": [
+  1000,
+  926
+ ],
+ "jardin/sobre-nomeolvides-interior": [
+  1000,
+  926
+ ],
+ "jardin/sobre-nomeolvides-solapa": [
+  1000,
+  926
+ ],
+ "jardin/sobre-pensamientos-interior": [
+  1000,
+  926
+ ],
+ "jardin/sobre-pensamientos-solapa": [
+  1000,
+  926
+ ],
+ "jardin/sobre-solapa-exterior": [
+  1000,
+  926
+ ],
+ "jardin/universo": [
+  2000,
+  1015
+ ],
+ "jardin/vista1": [
+  590,
+  885
+ ],
+ "jardin/vista2": [
+  590,
+  885
+ ],
+ "koreia/360/envase-gotas-dorso": [
+  513,
+  1079
+ ],
+ "koreia/360/envase-gotas-frente": [
+  512,
+  1079
+ ],
+ "koreia/360/envase-mascara-dorso": [
+  288,
+  1419
+ ],
+ "koreia/360/envase-mascara-frente": [
+  289,
+  1420
+ ],
+ "koreia/360/envase-tinta-dorso": [
+  342,
+  909
+ ],
+ "koreia/360/envase-tinta-frente": [
+  343,
+  909
+ ],
+ "koreia/360/gotas-back": [
+  593,
+  1192
+ ],
+ "koreia/360/gotas-bottom": [
+  588,
+  393
+ ],
+ "koreia/360/gotas-front": [
+  594,
+  1192
+ ],
+ "koreia/360/gotas-left": [
+  394,
+  1192
+ ],
+ "koreia/360/gotas-right": [
+  393,
+  1192
+ ],
+ "koreia/360/gotas-top": [
+  588,
+  393
+ ],
+ "koreia/360/mascara-back": [
+  343,
+  1639
+ ],
+ "koreia/360/mascara-bottom": [
+  338,
+  283
+ ],
+ "koreia/360/mascara-front": [
+  344,
+  1639
+ ],
+ "koreia/360/mascara-left": [
+  284,
+  1639
+ ],
+ "koreia/360/mascara-right": [
+  281,
+  1639
+ ],
+ "koreia/360/mascara-top": [
+  338,
+  283
+ ],
+ "koreia/360/tinta-back": [
+  413,
+  984
+ ],
+ "koreia/360/tinta-bottom": [
+  408,
+  293
+ ],
+ "koreia/360/tinta-front": [
+  410,
+  984
+ ],
+ "koreia/360/tinta-left": [
+  294,
+  984
+ ],
+ "koreia/360/tinta-right": [
+  293,
+  984
+ ],
+ "koreia/360/tinta-top": [
+  404,
+  293
+ ],
+ "koreia/carton-con-tarjeta": [
+  1531,
+  1149
+ ],
+ "koreia/carton-dorso": [
+  1531,
+  1149
+ ],
+ "koreia/carton-huecos": [
+  1531,
+  1149
+ ],
+ "koreia/carton-productos": [
+  1531,
+  1149
+ ],
+ "koreia/cat-balsamos": [
+  547,
+  547
+ ],
+ "koreia/cat-cuerpo": [
+  547,
+  578
+ ],
+ "koreia/cat-cuidado": [
+  547,
+  578
+ ],
+ "koreia/cat-rutina": [
+  547,
+  547
+ ],
+ "koreia/det-aplicador": [
+  277,
+  278
+ ],
+ "koreia/det-cepillo": [
+  278,
+  278
+ ],
+ "koreia/det-dosificador": [
+  278,
+  277
+ ],
+ "koreia/det-rosca-gotas": [
+  278,
+  278
+ ],
+ "koreia/det-rosca-mascara": [
+  278,
+  278
+ ],
+ "koreia/det-rosca-tinta": [
+  277,
+  278
+ ],
+ "koreia/detalle-dtf": [
+  895,
+  1200
+ ],
+ "koreia/env-gotas": [
+  480,
+  1084
+ ],
+ "koreia/env-mascara": [
+  344,
+  1488
+ ],
+ "koreia/env-tinta": [
+  368,
+  944
+ ],
+ "koreia/f-burbujas": [
+  1528,
+  1199
+ ],
+ "koreia/f-cajas": [
+  1086,
+  1448
+ ],
+ "koreia/f-canasto": [
+  2000,
+  656
+ ],
+ "koreia/f-cartera": [
+  1098,
+  1433
+ ],
+ "koreia/f-coco": [
+  2000,
+  1619
+ ],
+ "koreia/f-espejo": [
+  896,
+  1199
+ ],
+ "koreia/f-faja-puesta": [
+  1056,
+  1024
+ ],
+ "koreia/f-gondola": [
+  1024,
+  1024
+ ],
+ "koreia/f-kit-arena": [
+  1008,
+  1060
+ ],
+ "koreia/f-kit-reposera": [
+  2000,
+  1931
+ ],
+ "koreia/f-neceser-en-uso": [
+  1193,
+  1259
+ ],
+ "koreia/f-pepino": [
+  768,
+  1548
+ ],
+ "koreia/f-piedra": [
+  896,
+  1199
+ ],
+ "koreia/f-pileta": [
+  880,
+  1192
+ ],
+ "koreia/f-playa-chicas": [
+  1200,
+  1500
+ ],
+ "koreia/f-red": [
+  1086,
+  1448
+ ],
+ "koreia/f-sandia": [
+  851,
+  2000
+ ],
+ "koreia/f-vainilla": [
+  895,
+  1200
+ ],
+ "koreia/faja-abajo": [
+  1872,
+  568
+ ],
+ "koreia/faja-arriba": [
+  1872,
+  568
+ ],
+ "koreia/faja-dorso": [
+  1871,
+  1815
+ ],
+ "koreia/faja-en-neceser": [
+  1400,
+  1240
+ ],
+ "koreia/faja-frente": [
+  1871,
+  1815
+ ],
+ "koreia/llaveros": [
+  896,
+  1200
+ ],
+ "koreia/marca-principal": [
+  642,
+  677
+ ],
+ "koreia/neceser-blanco": [
+  851,
+  725
+ ],
+ "koreia/portada": [
+  2400,
+  1013
+ ],
+ "koreia/sk-caracol": [
+  529,
+  373
+ ],
+ "koreia/sk-concha": [
+  392,
+  380
+ ],
+ "koreia/sk-sombrilla": [
+  444,
+  487
+ ],
+ "koreia/sk-tipo-violeta-claro": [
+  841,
+  322
+ ],
+ "koreia/tarjeta-dorso": [
+  1700,
+  1132
+ ],
+ "koreia/tarjeta-frente": [
+  1700,
+  1132
+ ],
+ "ladob/deck-arcos": [
+  1600,
+  1080
+ ],
+ "ladob/deck-botones": [
+  1600,
+  1080
+ ],
+ "ladob/deck-emojis": [
+  1600,
+  1080
+ ],
+ "ladob/deck-personaje": [
+  1600,
+  1080
+ ],
+ "ladob/deck-pop": [
+  1600,
+  1080
+ ],
+ "ladob/el-arco-azul": [
+  278,
+  268
+ ],
+ "ladob/el-arco-bordo": [
+  278,
+  268
+ ],
+ "ladob/el-arco-lima": [
+  278,
+  268
+ ],
+ "ladob/el-auriculares": [
+  246,
+  258
+ ],
+ "ladob/el-baile": [
+  169,
+  264
+ ],
+ "ladob/el-claqueta": [
+  261,
+  261
+ ],
+ "ladob/el-corazon": [
+  250,
+  248
+ ],
+ "ladob/el-derretida": [
+  260,
+  252
+ ],
+ "ladob/el-libro": [
+  242,
+  196
+ ],
+ "ladob/el-pidiendo": [
+  216,
+  217
+ ],
+ "ladob/el-vinilo": [
+  352,
+  352
+ ],
+ "ladob/elementos": [
+  505,
+  452
+ ],
+ "ladob/hero": [
+  1440,
+  609
+ ],
+ "ladob/logos": [
+  810,
+  255
+ ],
+ "ladob/mapa": [
+  1080,
+  497
+ ],
+ "ladob/portada": [
+  2400,
+  1015
+ ],
+ "ladob/proto-pantalla": [
+  1440,
+  900
+ ],
+ "ladob/recursos": [
+  507,
+  388
+ ],
+ "ladob/ui-compartir": [
+  184,
+  148
+ ],
+ "ladob/ui-corazon-azul": [
+  176,
+  156
+ ],
+ "ladob/ui-enviar": [
+  136,
+  148
+ ],
+ "ladob/ui-mas-azul": [
+  160,
+  160
+ ],
+ "ladob/ui-mas-lila": [
+  156,
+  156
+ ],
+ "ladob/ui-play": [
+  156,
+  156
+ ],
+ "nemo/caja-back": [
+  1045,
+  1965
+ ],
+ "nemo/caja-front": [
+  1048,
+  1965
+ ],
+ "nemo/caja-left": [
+  513,
+  1965
+ ],
+ "nemo/caja-right": [
+  512,
+  1965
+ ],
+ "nemo/f-butaca": [
+  768,
+  1024
+ ],
+ "nemo/f-chicos": [
+  1024,
+  615
+ ],
+ "nemo/f-cine": [
+  1479,
+  2600
+ ],
+ "nemo/f-mano": [
+  1290,
+  1448
+ ],
+ "nemo/f-sala": [
+  575,
+  1024
+ ],
+ "nemo/f-visor": [
+  1024,
+  598
+ ],
+ "nemo/paso-1": [
+  369,
+  236
+ ],
+ "nemo/paso-2": [
+  287,
+  230
+ ],
+ "nemo/paso-3": [
+  282,
+  157
+ ],
+ "nemo/pieza-a": [
+  709,
+  781
+ ],
+ "nemo/pieza-b": [
+  2307,
+  423
+ ],
+ "nemo/pieza-c": [
+  227,
+  420
+ ],
+ "nemo/pieza-d": [
+  685,
+  436
+ ],
+ "nemo/plano-calado": [
+  2400,
+  1510
+ ],
+ "nemo/plano": [
+  2400,
+  1510
+ ],
+ "nemo/portada": [
+  2400,
+  1013
+ ],
+ "nemo/recorte": [
+  718,
+  893
+ ],
+ "pedaleando/deck-bicicletas": [
+  1600,
+  894
+ ],
+ "pedaleando/deck-ciclistas": [
+  1600,
+  1096
+ ],
+ "pedaleando/deck-iconos": [
+  1600,
+  753
+ ],
+ "pedaleando/deck-inventores": [
+  1422,
+  694
+ ],
+ "pedaleando/deck-ruedas": [
+  1600,
+  756
+ ],
+ "pedaleando/enmarcada": [
+  2000,
+  1667
+ ],
+ "pedaleando/hero": [
+  2400,
+  1015
+ ],
+ "pedaleando/infografia": [
+  2800,
+  1980
+ ],
+ "pedaleando/muestra-caecilia-bold": [
+  1006,
+  147
+ ],
+ "pedaleando/muestra-caecilia": [
+  1334,
+  163
+ ],
+ "pedaleando/muestra-cheddar": [
+  1454,
+  507
+ ],
+ "pedaleando/recursos": [
+  1065,
+  617
+ ],
+ "pedaleando/tipografias": [
+  1070,
+  343
+ ],
+ "suyu/botella": [
+  1200,
+  2135
+ ],
+ "suyu/dorso-mapa": [
+  2080,
+  600
+ ],
+ "suyu/et-cuyana": [
+  1600,
+  520
+ ],
+ "suyu/et-pampeana": [
+  1600,
+  520
+ ],
+ "suyu/et-patagonica": [
+  1600,
+  520
+ ],
+ "suyu/f-agua": [
+  759,
+  1104
+ ],
+ "suyu/f-brindis": [
+  1570,
+  1600
+ ],
+ "suyu/f-cartas": [
+  1200,
+  1504
+ ],
+ "suyu/f-lona-cuyana": [
+  1200,
+  1504
+ ],
+ "suyu/f-lona-pampeana": [
+  1200,
+  1504
+ ],
+ "suyu/f-playa": [
+  1200,
+  1808
+ ],
+ "suyu/portada": [
+  2880,
+  1216
+ ],
+ "suyu/relieve": [
+  733,
+  513
+ ],
+ "suyu/trio-frente": [
+  1536,
+  1024
+ ],
+ "tecnicas/collage": [
+  1252,
+  825
+ ],
+ "tecnicas/esgrafiado": [
+  1252,
+  825
+ ],
+ "tecnicas/frottage": [
+  1252,
+  825
+ ],
+ "tecnicas/grabado": [
+  1252,
+  825
+ ],
+ "tecnicas/hero": [
+  2400,
+  1015
+ ],
+ "tecnicas/humedas": [
+  1252,
+  825
+ ],
+ "tecnicas/peeling": [
+  1252,
+  825
+ ],
+ "tecnicas/secas": [
+  1252,
+  825
+ ],
+ "tecnicas/sello": [
+  1252,
+  825
+ ],
+ "tecnicas/stencil": [
+  1252,
+  825
+ ],
+ "tecnicas/transfer": [
+  1252,
+  825
+ ],
+ "ladob/globo.svg": [
+  185,
+  73
+ ],
+ "ladob/isologo.svg": [
+  543,
+  181
+ ],
+ "ladob/isotipo.svg": [
+  173,
+  181
+ ],
+ "ladob/mapa-contenidos.svg": [
+  970,
+  475
+ ],
+ "ladob/miscelanea-gota.svg": [
+  81,
+  104
+ ],
+ "ladob/personaje.svg": [
+  107,
+  104
+ ],
+ "nemo/armado.svg": [
+  1577,
+  970
+ ],
+ "nemo/preprensa.svg": [
+  768,
+  463
+ ]
+}

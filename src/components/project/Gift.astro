@@ -1,0 +1,118 @@
+---
+/**
+ * La tarjeta de regalo, en una sola escena: empieza apoyada sobre el dorso del cartón, al tocarla
+ * se levanta, y a partir de ahí cada toque la da vuelta (frente ⇄ dorso).
+ */
+import { attr, html, en } from '../../i18n';
+import { tx } from '../../i18n/tx';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'gift' }> }
+const { block: b } = Astro.props;
+const { x, y, w, h } = b.place;
+const pc = (n: number, total: number) => `${((n / total) * 100).toFixed(3)}%`;
+const labels = {
+  closed: tx('Sacar la tarjeta', 'Take the card out'),
+  front: tx('Ver el dorso', 'See the back'),
+  back: tx('Ver el frente', 'See the front'),
+};
+---
+<div class="gift" data-gift data-state="closed">
+  <div class="gift__text" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+    <div class="gift__bar">
+      <button type="button" class="gift__btn" data-gift-next>
+        <span data-for="closed"><T t={labels.closed} /></span><span data-for="front"><T t={labels.front} /></span><span data-for="back"><T t={labels.back} /></span>
+      </button>
+      <button type="button" class="gift__btn gift__btn--ghost" data-gift-close><T t={tx('Guardar la tarjeta', 'Put the card back')} /></button>
+      <button type="button" class="gift__btn gift__btn--ghost zoomable" data-zoom data-gift-zoom {...attr('aria-label', `Ampliar: ${b.back.alt}`, `Enlarge: ${en(b.back.alt)}`)}>
+        <T t={tx('Ampliar el texto', 'Enlarge the text')} /><img src={b.back.src} width={b.back.w} height={b.back.h} alt="" loading="lazy" hidden />
+      </button>
+    </div>
+  </div>
+  <div class="gift__stage" style={`aspect-ratio:${b.base.w}/${b.base.h}`} data-reveal>
+    <img class="gift__base" src={b.base.src} width={b.base.w} height={b.base.h} {...attr('alt', b.base.alt)} loading="lazy" draggable="false" />
+    <button type="button" class="gift__card" data-gift-card style={`left:${pc(x, b.base.w)};top:${pc(y, b.base.h)};width:${pc(w, b.base.w)};height:${pc(h, b.base.h)}`}
+      {...attr('aria-label', 'Tarjeta de regalo: sacarla o darla vuelta', 'Gift card: take it out or flip it')}>
+      <span class="gift__tilt">
+        <span class="gift__in">
+          <img class="gift__face" src={b.front.src} width={b.front.w} height={b.front.h} {...attr('alt', b.front.alt)} loading="lazy" draggable="false" />
+          <img class="gift__face gift__face--back" src={b.back.src} width={b.back.w} height={b.back.h} {...attr('alt', b.back.alt)} loading="lazy" draggable="false" />
+        </span>
+      </span>
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  .gift { display: grid; grid-template-columns: calc(414 * var(--u)) calc(785 * var(--u)); column-gap: calc(40 * var(--u)); align-items: center; padding-left: calc(121 * var(--u)); }
+  .gift__bar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: calc(28 * var(--u)); }
+  .gift__btn { min-height: 44px; padding: 0 22px; border-radius: 99px; border: 1.5px solid #fff; background: #fff; color: var(--blue); font-weight: 700; font-size: max(13px, calc(15 * var(--u))); transition: background-color .3s, color .3s, transform .3s var(--ease); }
+  .gift__btn--ghost { background: transparent; color: #fff; }
+  @media (hover: hover) { .gift__btn:hover { transform: translateY(-3px); } .gift__btn--ghost:hover { background: #fff; color: var(--blue); } }
+  .gift__btn span { display: none; }
+  .gift[data-state='closed'] [data-for='closed'], .gift[data-state='front'] [data-for='front'], .gift[data-state='back'] [data-for='back'] { display: inline; }
+  .gift__btn[data-gift-close] { display: none; }
+  .gift:not([data-state='closed']) [data-gift-close] { display: inline-block; }
+  .gift__btn[data-gift-zoom] { display: none; }
+  .gift[data-state='back'] [data-gift-zoom] { display: inline-block; }
+  .gift__btn[data-gift-zoom] img { display: none; }
+
+  .gift__stage { position: relative; border-radius: calc(20 * var(--u)); perspective: 1600px; }
+  .gift__base { display: block; width: 100%; height: 100%; border-radius: inherit; transition: filter .6s; }
+  .gift:not([data-state='closed']) .gift__base { filter: brightness(.58) saturate(.85) blur(2px); }
+  .gift__card { position: absolute; display: block; padding: 0; border: 0; background: none; transform-style: preserve-3d; perspective: 1600px; -webkit-tap-highlight-color: transparent; border-radius: 1.2%; transition: scale .75s cubic-bezier(.3, 1.35, .5, 1), translate .75s cubic-bezier(.3, 1.35, .5, 1); }
+  .gift__card:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  .gift__tilt, .gift__in { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .gift__tilt { transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .35s ease-out; }
+  .gift__in { transition: transform .95s cubic-bezier(.45, .05, .2, 1); }
+  .gift__face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 1.2% / 1.8%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(1px);
+    box-shadow: 0 2px 4px rgb(60 32 8 / .38), 0 7px 14px rgb(60 32 8 / .26); transition: box-shadow .75s; }
+  .gift__face--back { transform: rotateY(180deg) translateZ(1px); }
+  /* en reposo, la tarjeta apoyada: al pasar el mouse se despega apenas, para invitar a tocarla */
+  @media (hover: hover) { .gift[data-state='closed'] .gift__card:hover { translate: 0 -1.2%; scale: 1.015; } .gift[data-state='closed'] .gift__card:hover .gift__face { box-shadow: 0 10px 18px rgb(60 32 8 / .34), 0 22px 36px rgb(60 32 8 / .22); } }
+  .gift:not([data-state='closed']) .gift__card { translate: 0 -2.5%; scale: 1.11; }
+  .gift:not([data-state='closed']) .gift__face { box-shadow: 0 8px 16px rgb(20 8 0 / .35), 0 38px 60px rgb(20 8 0 / .45); }
+  .gift[data-state='back'] .gift__in { transform: rotateY(180deg); }
+  .gift__card.is-lifting .gift__in { animation: gift-out .95s cubic-bezier(.3, .6, .25, 1); }
+  .gift__card.is-turning { animation: gift-turn .95s ease-in-out; }
+  @keyframes gift-out { 0% { transform: none; } 45% { transform: translateZ(70px) rotateX(24deg) rotateZ(-3.5deg); } 100% { transform: none; } }
+  @keyframes gift-turn { 50% { transform: translateZ(60px) scale(.97); } }
+
+  @media (max-width: 1023px) {
+    .gift { display: flex; flex-direction: column; align-items: stretch; gap: 30px; padding: 0 20px; max-width: 720px; margin-inline: auto; }
+    .gift__stage { border-radius: 14px; margin-bottom: 8px; }
+    .gift__bar { margin-top: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gift__card, .gift__in, .gift__tilt { transition: none; animation: none !important; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gift]').forEach((root) => {
+    const card = root.querySelector<HTMLButtonElement>('[data-gift-card]')!;
+    const set = (state: string) => {
+      const was = root.dataset.state;
+      root.dataset.state = state;
+      card.classList.remove('is-lifting', 'is-turning');
+      void card.offsetWidth;
+      if (was === 'closed' && state === 'front') card.classList.add('is-lifting');
+      else if (was !== 'closed' && state !== 'closed') card.classList.add('is-turning');
+      if (state === 'closed') { card.style.removeProperty('--tx'); card.style.removeProperty('--ty'); }
+    };
+    const next = () => set(root.dataset.state === 'front' ? 'back' : 'front');
+    card.addEventListener('click', next);
+    root.querySelector('[data-gift-next]')!.addEventListener('click', next);
+    root.querySelector('[data-gift-close]')!.addEventListener('click', () => { set('closed'); root.querySelector<HTMLElement>('[data-gift-next]')!.focus(); });
+    card.addEventListener('animationend', () => card.classList.remove('is-lifting', 'is-turning'));
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.dataset.state !== 'closed') set('closed'); });
+    /* con mouse, la tarjeta ya sacada acompaña el movimiento, como si se sostuviera en la mano */
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || root.dataset.state === 'closed') return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--ty', `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`);
+      card.style.setProperty('--tx', `${(0.5 - (e.clientY - r.top) / r.height) * 10}deg`);
+    });
+    card.addEventListener('pointerleave', () => { card.style.removeProperty('--tx'); card.style.removeProperty('--ty'); });
+  });
+</script>

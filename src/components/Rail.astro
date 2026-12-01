@@ -1,0 +1,24 @@
+---
+/**
+ * Riel horizontal compartido (carrusel de fotos y "Más proyectos"): desplazamiento nativo con el
+ * dedo o el trackpad, arrastre con el mouse, flechas y barra de avance.
+ */
+import { attr } from '../i18n';
+interface Props { es: string; en: string; class?: string }
+const { es, en, class: extra } = Astro.props;
+---
+<div class:list={['rail', extra]} data-rail>
+  <ul class="rail__track" tabindex="0" {...attr('aria-label', es, en)} data-rail-track>
+    <slot />
+  </ul>
+  <div class="rail__ctl">
+    <button type="button" class="rail__nav" data-rail-prev {...attr('aria-label', 'Anterior', 'Previous')}><svg viewBox="0 0 24 46" aria-hidden="true"><path d="M20 4 5 23l15 19" /></svg></button>
+    <div class="rail__bar" aria-hidden="true"><i data-rail-thumb></i></div>
+    <button type="button" class="rail__nav" data-rail-next {...attr('aria-label', 'Siguiente', 'Next')}><svg viewBox="0 0 24 46" aria-hidden="true"><path d="m4 4 15 19L4 42" /></svg></button>
+  </div>
+</div>
+
+<script>
+  import { initRails } from '../scripts/rail';
+  initRails();
+</script>

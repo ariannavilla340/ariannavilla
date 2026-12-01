@@ -1,0 +1,119 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/projects';
+import T from '../../components/T.astro';
+import { categories } from '../../data/categories';
+import { attr } from '../../i18n';
+const done = projects.filter((p) => p.published);
+const wip = projects.filter((p) => !p.published);
+// "Todos" + las categorías que tienen al menos un proyecto
+const filters = [{ id: 'todos', label: 'Todos', count: projects.length },
+  ...categories.map((c) => ({ id: c.id as string, label: c.label as string, count: projects.filter((p) => p.tags.includes(c.id)).length })).filter((c) => c.count)];
+---
+<Base title="Proyectos" current="proyectos" description="Galería de proyectos de Arianna Villa Loret de Mola: editorial, ilustración, UX, web y sistemas visuales.">
+  <div class="gal">
+    <img class="gal__stroke gal__stroke--a" src="/img/proyectos/stroke-a.webp" width="495" height="860" alt="" />
+    <img class="gal__stroke gal__stroke--b" src="/img/proyectos/stroke-b.webp" width="682" height="724" alt="" loading="lazy" />
+    <div class="canvas gal__canvas">
+      <header class="gal__head" data-reveal>
+        <h1><T t="Mi galería de proyectos" /></h1>
+        <p><T t="Deslizá para explorar algunos de los proyectos que más representan mi forma de diseñar." /></p>
+      </header>
+      <span class="filters-anchor" data-filters-anchor aria-hidden="true"></span>
+      <div class="filters-bar">
+        <div class="filters" id="filtros" role="group" {...attr('aria-label', 'Filtrar proyectos por categoría')} data-filters>
+          {filters.map((f) => <button type="button" data-filter={f.id} aria-pressed={f.id === 'todos' ? 'true' : 'false'}><T t={f.label} /><span class="filters__n">{f.count}</span></button>)}
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-filter-status></p>
+      <ul class="gal__grid" data-grid>
+        {done.map((p, i) => <li data-reveal data-tags={p.tags.join(' ')} style={`--delay:${(i % 3) * 0.1}s;view-transition-name:p-${p.slug}`}><ProjectCard project={p} eager={i < 6} /></li>)}
+      </ul>
+      {wip.length > 0 && (
+        <section class="gal__wip" aria-labelledby="wip-title">
+          <div class="brush gal__line" aria-hidden="true"></div>
+          <h2 id="wip-title" lang="en">Work in progress...</h2>
+          <ul class="gal__grid gal__grid--wip">
+            {wip.map((p, i) => <li data-reveal data-tags={p.tags.join(' ')} style={`--delay:${(i % 3) * 0.1}s`}><ProjectCard project={p} /></li>)}
+          </ul>
+        </section>
+      )}
+      <div class="gal__end" data-reveal>
+        <p class="gal__endTitle"><T t="Fin del recorrido... por ahora" /></p>
+        <p><T t="Pero las ideas y las ganas de crear siguen acumulándose." /></p>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/filters';
+</script>
+
+<style is:global>
+  /* filtros en segundo plano: texto y una línea bajo el elegido; las portadas mandan */
+  .filters-anchor { display: block; scroll-margin-top: calc(140 * var(--u)); height: 0; }
+  .filters-bar { position: sticky; top: calc(124 * var(--u)); z-index: 40; display: flex; margin-top: calc(24 * var(--u)); pointer-events: none; transition: top .45s var(--ease); }
+  body:has([data-nav].is-hidden) .filters-bar { top: calc(14 * var(--u)); }
+  .filters { pointer-events: auto; display: flex; flex-wrap: wrap; column-gap: calc(4 * var(--u)); max-width: 100%; margin-left: calc(-14 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); border-radius: 99px; background: rgb(4 108 149 / .9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); scroll-margin-top: calc(140 * var(--u)); }
+  .filters button { position: relative; display: inline-flex; align-items: baseline; justify-content: center; align-content: center; gap: 4px; flex: none; height: max(36px, calc(40 * var(--u))); line-height: max(36px, calc(40 * var(--u))); padding: 0 calc(10 * var(--u)); border: 0; background: transparent; color: rgb(255 255 255 / .84); font-size: max(12px, calc(14 * var(--u))); font-weight: 500; white-space: nowrap; transition: color .25s; }
+  .filters button::before { content: ''; position: absolute; left: calc(10 * var(--u)); right: calc(10 * var(--u)); bottom: 5px; height: 2px; border-radius: 2px; background: var(--sky); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease), opacity .3s; }
+  .filters button:hover { color: #fff; }
+  .filters button:hover::before { transform: scaleX(1); opacity: .45; }
+  .filters button:focus-visible { outline: 2px solid var(--sky); outline-offset: -3px; border-radius: 10px; }
+  .filters button[aria-pressed='true'] { color: #fff; font-weight: 700; }
+  .filters button[aria-pressed='true']::before { transform: scaleX(1); opacity: 1; }
+  .filters__n { color: rgb(255 255 255 / .66); font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; vertical-align: super; }
+  .filters button[aria-pressed='true'] .filters__n { color: var(--sky); }
+  .filters-bar ~ .gal__grid { margin-top: calc(30 * var(--u)); min-height: calc(295 * var(--u)); }
+  .gal__grid li[hidden] { display: none; }
+  .gal__grid li.is-entering { animation: filter-in .55s var(--ease) both; animation-delay: var(--delay); }
+  @keyframes filter-in { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+  ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22, .8, .24, 1); }
+  .gal { position: relative; padding-bottom: calc(66 * var(--u)); }
+  .gal__stroke { position: absolute; pointer-events: none; max-width: none; }
+  .gal__stroke--a { right: 0; top: 0; width: calc(495 * var(--u)); }
+  .gal__stroke--b { left: 0; top: calc(926 * var(--u)); width: calc(682 * var(--u)); }
+  .gal__canvas { padding: calc(195 * var(--u)) calc(73 * var(--u)) 0; }
+  .gal__head h1 { font-size: calc(48 * var(--u)); text-transform: uppercase; line-height: 1.2; }
+  .gal__head p { width: calc(420 * var(--u)); font-size: max(13px, calc(18 * var(--u))); font-weight: 600; margin-top: 0; }
+  .gal__grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: calc(26 * var(--u)); row-gap: calc(28 * var(--u)); margin-top: calc(33 * var(--u)); }
+  .gal__wip { padding-top: calc(36 * var(--u)); }
+  .brush { width: calc(744 * var(--u)); height: max(3px, calc(5 * var(--u))); margin-inline: auto; background: var(--sky); -webkit-mask: url(/img/ui/brush.webp) center / 100% 100% no-repeat; mask: url(/img/ui/brush.webp) center / 100% 100% no-repeat; }
+  .gal__line { background: #fff; opacity: .75; }
+  .gal__wip h2 { text-align: center; text-transform: uppercase; color: var(--sky); font-size: calc(26 * var(--u)); margin-top: calc(17 * var(--u)); }
+  .gal__grid--wip { margin-top: calc(22 * var(--u)); }
+  .gal__grid--wip .card::after { content: ''; position: absolute; inset: 0; background: rgb(4 108 149 / .7); transition: opacity .4s; }
+  .gal__grid--wip .card__over { z-index: 1; }
+  .gal__grid--wip .card:hover::after, .gal__grid--wip .card.is-open::after, .gal__grid--wip .card:focus-visible::after { opacity: 0; }
+  .gal__grid--wip li:target .card { outline: 3px solid var(--sky); outline-offset: 4px; }
+  .gal__grid--wip li:target .card::after { opacity: 0; }
+  .gal__end { text-align: center; margin-top: calc(45 * var(--u)); font-size: max(13px, calc(15 * var(--u))); }
+  .gal__endTitle { font-size: calc(26 * var(--u)); font-weight: 700; text-transform: uppercase; }
+
+  @media (max-width: 1023px) {
+    .gal__canvas { width: auto; padding: 124px 20px 0; max-width: 900px; }
+    .gal__head h1 { font-size: clamp(30px, 9vw, 52px); line-height: 1.05; text-wrap: balance; }
+    .gal__head p { width: auto; max-width: 420px; font-size: 16px; line-height: 1.3; margin-top: 12px; }
+    .gal__grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 28px; }
+    /* tablet y celular: todas las categorías a la vista, en varias filas */
+    .filters-anchor { scroll-margin-top: 100px; }
+    .filters-bar, body:has([data-nav].is-hidden) .filters-bar { position: static; margin-top: 24px; }
+    .filters { justify-content: flex-start; gap: 4px 0; margin: 0 -9px; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; scroll-margin-top: 100px; }
+    .filters button { height: 40px; line-height: 40px; padding: 0 9px; font-size: 13px; }
+    .filters button::before { left: 9px; right: 9px; bottom: 6px; }
+    .filters button:hover::before { transform: scaleX(0); }
+    .filters button[aria-pressed='true']:hover::before { transform: scaleX(1); }
+    .filters-bar ~ .gal__grid { margin-top: 20px; min-height: 200px; }
+    .gal .card { border-radius: 24px; }
+    .gal__wip { padding-top: 48px; }
+    .brush { width: 80%; }
+    .gal__wip h2 { font-size: 24px; margin-top: 18px; }
+    .gal__end { margin-top: 48px; padding-bottom: 30px; }
+    .gal__endTitle { font-size: 22px; margin-bottom: 8px; text-wrap: balance; }
+    .gal { padding-bottom: 50px; }
+    .gal__stroke--a { width: 62%; }
+    .gal__stroke--b { width: 80%; top: 45%; }
+  }
+</style>

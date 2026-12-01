@@ -1,0 +1,40 @@
+---
+import { books, type BookId } from '../data/books';
+import { attr } from '../i18n';
+interface Props { id: BookId }
+const { id } = Astro.props;
+const b = books[id];
+const n = b.pages;
+const pad = (i: number) => String(i).padStart(2, '0');
+---
+<div class="bk" data-flip={id} data-w={b.w} data-h={b.h} style={`--r:${(b.w * 2) / b.h}`} tabindex="0" role="group" {...attr('aria-label', `${b.es}, para hojear`, `${b.en}, flip through`)}>
+  <div class="bk__scene">
+    <div class="bk__vol" data-pos="cover">
+      <div class="bk__edges bk__edges--l" aria-hidden="true"></div>
+      <div class="bk__edges bk__edges--r" aria-hidden="true"></div>
+      <div class="bk__book">
+        {Array.from({ length: n }, (_, i) => (
+          <div class:list={['bk__page', i === 0 || i === n - 1 ? 'bk__page--cover' : i % 2 ? 'bk__page--l' : 'bk__page--r']} data-density={i === 0 || i === n - 1 ? 'hard' : 'soft'}>
+            <img src={`/img/books/${id}/p${pad(i)}.webp`} width={b.w} height={b.h} loading="lazy" draggable="false"
+              {...(i === 0 ? attr('alt', `${b.es}: tapa`, `${b.en}: front cover`) : i === n - 1 ? attr('alt', `${b.es}: contratapa`, `${b.en}: back cover`) : attr('alt', `${b.es}: página ${i}`, `${b.en}: page ${i}`))} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="bk__ctl">
+    <button type="button" class="bk__nav" data-prev disabled {...attr('aria-label', 'Página anterior', 'Previous page')}><svg viewBox="0 0 24 46" aria-hidden="true"><path d="M20 4 5 23l15 19" /></svg></button>
+    <p class="bk__status" data-status aria-live="polite"></p>
+    <button type="button" class="bk__nav" data-next {...attr('aria-label', 'Página siguiente', 'Next page')}><svg viewBox="0 0 24 46" aria-hidden="true"><path d="m4 4 15 19L4 42" /></svg></button>
+  </div>
+  {n > 30 && (
+    <input class="bk__range" type="range" min="0" max={n / 2} value="0" step="1" data-range {...attr('aria-label', 'Ir a una doble página', 'Go to a spread')} />
+  )}
+  <p class="bk__hint"><x-es>Arrastrá la esquina de una página o deslizá para hojear.</x-es><x-en lang="en">Drag a page corner or swipe to flip through.</x-en></p>
+  <button type="button" class="bk__zoom" data-book-zoom={`/img/books/${id}/s0.webp`} data-alt=""><x-es>Ampliar página</x-es><x-en lang="en">Enlarge page</x-en></button>
+</div>
+
+<script>
+  import { initBooks } from '../scripts/book';
+  initBooks();
+</script>

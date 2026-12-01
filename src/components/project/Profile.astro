@@ -1,0 +1,39 @@
+---
+/** Perfil de marca, tal como lo cuenta la pieza editorial: texto, atributos y categorías con sus fotos. */
+import { attr, html, en } from '../../i18n';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'profile' }> }
+const { block: b } = Astro.props;
+---
+<div class="kprof sheet">
+  <div class="kprof__top">
+    <div class="kprof__intro" data-reveal>
+      <h3 class="sheet__title"><T t={b.title} /></h3>
+      <p class="sheet__txt" set:html={html(b.text)} />
+    </div>
+    <button type="button" class="kprof__main zoomable" data-zoom {...attr('aria-label', `Ampliar: ${b.image.alt}`, `Enlarge: ${en(b.image.alt)}`)} data-reveal>
+      <img src={b.image.src} width={b.image.w} height={b.image.h} {...attr('alt', b.image.alt)} loading="lazy" />
+    </button>
+  </div>
+  <h4 class="kprof__h" data-reveal><T t={b.asks} /></h4>
+  <ul class="kprof__traits">
+    {b.traits.map((t, i) => (
+      <li data-reveal style={`--delay:${i * 0.07}s`}><strong><T t={t.name} /></strong><p><T t={t.text} /></p></li>
+    ))}
+  </ul>
+  <div class="kprof__ph" data-reveal>
+    <h4 class="kprof__h"><T t={b.products} /></h4>
+    <p class="sheet__txt"><T t={b.productsText} /></p>
+  </div>
+  <ul class="kprof__cats">
+    {b.categories.map((c, i) => (
+      <li data-reveal style={`--delay:${i * 0.07}s`}>
+        <p><T t={c.title!} /></p>
+        <button type="button" class="zoomable" data-zoom {...attr('aria-label', `Ampliar: ${c.image.alt}`, `Enlarge: ${en(c.image.alt)}`)}>
+          <img src={c.image.src} width={c.image.w} height={c.image.h} {...attr('alt', c.image.alt)} loading="lazy" />
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>

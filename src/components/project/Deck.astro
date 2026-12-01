@@ -1,0 +1,35 @@
+---
+/**
+ * Recursos gráficos sueltos (sin fondo) apilados en profundidad: la tarjeta de adelante se pasa
+ * con un clic, con las flechas, con el teclado o deslizando.
+ */
+import { attr, html } from '../../i18n';
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'deck' }> }
+const { block: b } = Astro.props;
+---
+<div class:list={['deck3', { 'deck3--flip': b.flip, 'deck3--glow': b.glow, 'deck3--paper': b.paper }]} data-deck3>
+  <div class="deck3__text" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <Rich class="txt" text={b.text} />
+  </div>
+  <div class="deck3__side" data-reveal>
+    <div class="deck3__stage" tabindex="0" role="group" aria-roledescription="carousel" {...attr('aria-label', `${b.title}: usá las flechas para pasar las tarjetas`, `${b.title}: use the arrow keys to browse the cards`)}>
+      {b.cards.map((c, i) => (
+        <figure class:list={['deck3__card', { 'has-glow': c.glow }]} data-pos={i} aria-hidden={i ? 'true' : undefined}>
+          <img src={c.image.src} width={c.image.w} height={c.image.h} {...attr('alt', c.image.alt)} loading="lazy" draggable="false" />
+        </figure>
+      ))}
+    </div>
+    <div class="deck3__bar">
+      <button type="button" class="deck3__go" data-deck3-prev {...attr('aria-label', 'Tarjeta anterior', 'Previous card')}><span aria-hidden="true">←</span></button>
+      <p class="deck3__caption" aria-live="polite">
+        {b.cards.map((c, i) => <span data-deck3-name hidden={i > 0}><T t={c.title!} /></span>)}
+        <small><b data-deck3-n>1</b> / {b.cards.length}</small>
+      </p>
+      <button type="button" class="deck3__go" data-deck3-next {...attr('aria-label', 'Tarjeta siguiente', 'Next card')}><span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</div>

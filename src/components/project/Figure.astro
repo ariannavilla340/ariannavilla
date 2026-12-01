@@ -1,0 +1,19 @@
+---
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import { attr, en } from '../../i18n';
+import type { Figure } from '../../data/proyectos/types';
+interface Props { item: Figure; delay?: number }
+const { item: f, delay = 0 } = Astro.props;
+---
+<figure class="fig" data-reveal style={`--delay:${delay}s;--ratio:${f.image.w / f.image.h}`}>
+  <button type="button" class="fig__img zoomable" data-zoom {...attr('aria-label', `Ampliar: ${f.image.alt}`, `Enlarge: ${en(f.image.alt)}`)}>
+    <img src={f.image.src} width={f.image.w} height={f.image.h} {...attr('alt', f.image.alt)} loading="lazy" style={f.pos ? `object-position:${f.pos}` : undefined} />
+  </button>
+  {(f.title || f.text) && (
+    <figcaption>
+      {f.title && <h4 class="h16"><T t={f.title} /></h4>}
+      {f.text && <Rich class="txt" text={f.text} />}
+    </figcaption>
+  )}
+</figure>

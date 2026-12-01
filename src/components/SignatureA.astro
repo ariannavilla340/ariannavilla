@@ -1,0 +1,44 @@
+---
+/** La A del pie: al pasar el mouse (o tocarla) se vuelve a escribir y queda igual que siempre. */
+import glyph from '../../public/img/ui/footer-a.svg?raw';
+const d = glyph.match(/<path d="([^"]+)"/)![1];
+---
+<div class="foot__mono" data-signature aria-hidden="true">
+  <svg viewBox="0 0 246 376" focusable="false">
+    <mask id="foot-ink" maskUnits="userSpaceOnUse" x="-40" y="-40" width="330" height="460">
+      <g transform="scale(5.745 5.705)">
+        <path data-foot-ink fill="#fff" d="" />
+      </g>
+    </mask>
+    <path class="foot__glyph" d={d} />
+  </svg>
+</div>
+
+<style is:global>
+  .foot__mono svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .foot__glyph { fill: currentColor; }
+  .foot__mono.is-writing .foot__glyph { mask: url(#foot-ink); }
+</style>
+
+<script>
+  import { strokes } from '../data/signature';
+  import { createInk } from '../scripts/ink';
+
+  /* solo la A, un poco más ágil que en la entrada */
+  const ink = createInk(strokes.filter((s) => s.part === 'a'));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-signature]').forEach((el) => {
+    const mask = el.querySelector<SVGPathElement>('[data-foot-ink]')!;
+    let busy = false;
+    const write = () => {
+      if (calm || busy) return;
+      busy = true;
+      mask.setAttribute('d', '');
+      el.classList.add('is-writing');
+      /* al terminar queda la forma original, sin máscara */
+      ink.play((t) => mask.setAttribute('d', ink.frame('a', t)), () => { el.classList.remove('is-writing'); busy = false; }, 1.45);
+    };
+    el.addEventListener('pointerenter', write);
+    el.addEventListener('click', write);
+  });
+</script>

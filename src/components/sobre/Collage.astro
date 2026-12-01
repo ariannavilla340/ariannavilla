@@ -1,0 +1,29 @@
+---
+import T from '../T.astro';
+import { attr } from '../../i18n';
+// [capa, x, y, ancho] en px del Figma. La caja del collage empieza en y=116 y mide 790×931.
+const layers: [number, number, number, number][] = [
+  [337, 398, 774, 431], [408, 0, 462, 464], [410, 244, 129, 573], [411, 0, 264, 152], [412, 53, 188, 721],
+  [413, 12, 116, 314], [414, 39, 323, 227], [415, 401, 622, 280], [416, 70, 393, 427], [417, 212, 303, 489],
+  [418, 97, 175, 279], [419, 293, 285, 495], [420, 164, 682, 147], [421, 247, 221, 565], [422, 633, 186, 156],
+];
+// 416 se exportó reducido: se muestra a su tamaño real
+const real: Record<number, number> = { 416: 474 };
+const W = 830, TOP = 116, H = 932;
+---
+<div class="collage" role="img" {...attr('aria-label', 'Collage con fotos de Arianna: polaroid con la leyenda “Diseñadora gráfica”, tiras de fotos de la infancia, estrellas doradas y papeles')}>
+  {layers.map(([id, x, y, w], i) => (
+    <img src={`/img/sobre/l${id}.webp`} alt="" class={`collage__l collage__l--${id}`}
+      style={`left:${(x / W) * 100}%;top:${((y - TOP) / H) * 100}%;width:${((real[id] ?? w) / W) * 100}%;--i:${i}`} />
+  ))}
+  <span class="collage__role"><T t="Diseñadora gráfica" /></span>
+</div>
+
+<style is:global>
+  .collage { position: absolute; left: 0; top: calc(116 * var(--u)); width: calc(830 * var(--u)); aspect-ratio: 830 / 932; container-type: inline-size; }
+  .collage__l { position: absolute; max-width: none; animation: drop .9s var(--ease) both; animation-delay: calc(var(--i) * 60ms); transition: translate .45s var(--ease), rotate .45s var(--ease); }
+  .collage__l--413:hover, .collage__l--418:hover, .collage__l--420:hover, .collage__l--422:hover { translate: 0 -8px; rotate: -3deg; }
+  .collage__role { position: absolute; left: 62%; top: 70.2%; rotate: -3deg; font-size: 3.37cqw; font-weight: 600; white-space: nowrap; color: var(--blue); animation: drop .9s var(--ease) 1s both; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-26px) scale(1.08) rotate(2deg); } }
+  @media (max-width: 1023px) { .collage { position: relative; top: 0; width: 100%; } }
+</style>

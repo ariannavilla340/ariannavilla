@@ -1,0 +1,145 @@
+---
+/**
+ * Animación de entrada (solo la primera visita, solo en Inicio): el logo se escribe a mano,
+ * el punto de la "i" salta sobre su asta y se acomoda, y el logo viaja a la barra.
+ * Los trazos son los del logo original; las líneas de .ink solo van descubriéndolos.
+ * Para volver a verla: botón al pie de la portada de Inicio, o ?intro=1 en la dirección.
+ */
+import logo from '../../public/img/ui/logo.svg?raw';
+const [r, a, i] = [...logo.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+const DOT = { cx: 44.7, cy: 9.45, r: 2.12 };
+---
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro__bg"></div>
+  <svg class="intro__logo" viewBox="0 0 49 66" fill="currentColor" focusable="false">
+    <defs>
+      <!-- las máscaras las va completando scripts/ink.ts siguiendo el recorrido de la pluma -->
+      <mask id="ink-a" maskUnits="userSpaceOnUse" x="-6" y="-6" width="62" height="78">
+        <path data-ink="a" fill="#fff" d="" />
+      </mask>
+      <mask id="ink-r" maskUnits="userSpaceOnUse" x="-6" y="-6" width="62" height="78">
+        <path data-ink="r" fill="#fff" d="" />
+        <!-- hasta que el punto se acomoda, el brazo de la "r" termina en punta redonda, limpia -->
+        <path class="intro__hole" d="M39.6 7H46.2V7.55H46.41A1.28 1.28 0 0 0 48.97 7.55H53V22H39.6Z" fill="#000" />
+      </mask>
+      <mask id="ink-i" maskUnits="userSpaceOnUse" x="-6" y="-6" width="62" height="78">
+        <path data-ink="i" fill="#fff" d="" />
+      </mask>
+      <clipPath id="ink-dot"><circle cx={DOT.cx} cy={DOT.cy} r={DOT.r} /></clipPath>
+    </defs>
+    <path data-glyph="a" d={a} mask="url(#ink-a)" />
+    <path data-glyph="r" d={r} mask="url(#ink-r)" />
+    <path data-glyph="i" d={i} mask="url(#ink-i)" />
+    <g class="intro__dot"><path d={r} clip-path="url(#ink-dot)" /></g>
+  </svg>
+</div>
+
+<style is:global>
+  .intro { display: none; position: fixed; inset: 0; z-index: 200; place-items: center; cursor: pointer; }
+  html.intro-on .intro { display: grid; }
+  html.intro-on { scrollbar-gutter: stable; }
+  .intro__bg { position: absolute; inset: 0; background: var(--blue); }
+  .intro__logo { position: relative; height: min(46vh, 340px, 90vw); aspect-ratio: 49 / 66; color: var(--sky); overflow: visible; transform-origin: 0 0; }
+  .intro.is-playing .intro__hole { animation: hole 1ms linear 3.96s forwards; }
+  @keyframes hole { to { opacity: 0; } }
+  /* el punto: aparece, cae sobre el asta de la i, salta y se acomoda en su lugar */
+  .intro__dot { transform-box: view-box; transform-origin: 44.7px 11.4px; opacity: 0; }
+  .intro.is-playing .intro__dot { animation: dot .94s linear 3.04s forwards; }
+  @keyframes dot {
+    0%   { opacity: 0; transform: translate(2.3px, -9px) scale(0); fill: var(--orange); }
+    14%  { opacity: 1; transform: translate(2.3px, -10px) scale(1.12); fill: var(--orange); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+    34%  { transform: translate(2.3px, 1.9px) scale(1.3, .7); animation-timing-function: cubic-bezier(.1, .6, .4, 1); }
+    58%  { transform: translate(1px, -8px) scale(.9, 1.14); fill: var(--orange); animation-timing-function: cubic-bezier(.55, 0, 1, .55); }
+    76%  { transform: translate(0, .5px) scale(1.2, .8); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    88%  { opacity: 1; transform: translate(0, -.9px) scale(.96, 1.04); }
+    100% { opacity: 1; transform: none; fill: var(--sky); }
+  }
+  .intro.is-out { pointer-events: none; }
+</style>
+
+<script>
+  import { strokes } from '../data/signature';
+  import { createInk } from '../scripts/ink';
+
+  const ink = createInk(strokes);
+  const root = document.documentElement;
+  const first = document.querySelector<HTMLElement>('[data-intro]');
+  /* copia intacta: cada reproducción parte de cero, igual que la primera visita */
+  const proto = first?.cloneNode(true) as HTMLElement | undefined;
+  let running = false;
+
+  function run(intro: HTMLElement, replay = false) {
+    running = true;
+    clearTimeout((window as Window & { introFallback?: number }).introFallback);
+    let done = false;
+    const listeners = new AbortController();
+    /* el texto animado de Inicio empieza de cero cuando se descubre la página */
+    const restartHero = () => {
+      const hero = document.querySelector<HTMLImageElement>('[data-hero-anim]');
+      if (!hero) return;
+      const src = hero.getAttribute('src')!;
+      hero.removeAttribute('src');
+      requestAnimationFrame(() => hero.setAttribute('src', src));
+      document.querySelector('.hero__art')?.getAnimations().forEach((a) => { a.cancel(); a.play(); });
+    };
+    /* la firma: al terminar se quita la máscara y queda el vector original, intacto */
+    const parts = ['a', 'r', 'i'] as const;
+    const masks = parts.map((p) => intro.querySelector<SVGPathElement>(`[data-ink="${p}"]`)!);
+    intro.classList.add('is-playing');
+    const stop = ink.play(
+      (t) => parts.forEach((p, n) => masks[n].setAttribute('d', ink.frame(p, t))),
+      () => ['a', 'i'].forEach((p) => intro.querySelector(`[data-glyph="${p}"]`)?.removeAttribute('mask')),
+    );
+    const finish = () => {
+      stop();
+      root.classList.remove('intro-on');
+      intro.remove();
+      running = false;
+      if (replay) document.querySelector<HTMLElement>('[data-intro-replay]')?.focus({ preventScroll: true });
+    };
+    const leave = (fast = false) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      listeners.abort();
+      intro.classList.add('is-out');
+      restartHero();
+      const bg = intro.querySelector<HTMLElement>('.intro__bg')!;
+      const logo = intro.querySelector<SVGSVGElement>('.intro__logo')!;
+      const target = document.querySelector<HTMLElement>('.nav__logo');
+      const duration = fast ? 350 : 820;
+      const easing = 'cubic-bezier(.72, 0, .2, 1)';
+      if (fast) { intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' }).finished.then(finish); return; }
+      /* el logo viaja hasta su lugar en la barra mientras el fondo se retira hacia arriba */
+      const from = logo.getBoundingClientRect();
+      const to = target?.querySelector('img')?.getBoundingClientRect() ?? target?.getBoundingClientRect();
+      if (to && to.width) {
+        const k = Math.min(to.width / from.width, to.height / from.height);
+        const x = to.x + (to.width - from.width * k) / 2 - from.x, y = to.y + (to.height - from.height * k) / 2 - from.y;
+        logo.animate([{ transform: 'none', color: '#89cee6' }, { transform: `translate(${x}px, ${y}px) scale(${k})`, color: '#046c95' }], { duration, easing, fill: 'forwards' });
+      } else logo.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' });
+      bg.animate([{ clipPath: 'inset(0 0 0 0 round 0)' }, { clipPath: 'inset(0 0 100% 0 round 0 0 48px 48px)' }], { duration, easing, fill: 'forwards' }).finished.then(finish);
+    };
+    const timer = window.setTimeout(() => leave(), 4250);
+    const skip = () => leave(true);
+    /* se saltea con un clic, una tecla o al desplazarse (no con el gesto que la abrió) */
+    setTimeout(() => {
+      if (done) return;
+      intro.addEventListener('click', skip, { signal: listeners.signal });
+      for (const type of ['keydown', 'wheel', 'touchmove']) addEventListener(type, skip, { once: true, passive: true, signal: listeners.signal });
+    }, replay ? 250 : 0);
+  }
+
+  if (first && root.classList.contains('intro-on')) run(first);
+  else first?.remove();
+
+  document.addEventListener('click', (e) => {
+    if (!proto || running || !(e.target as HTMLElement).closest('[data-intro-replay]')) return;
+    scrollTo({ top: 0, behavior: 'instant' });
+    document.querySelector('[data-nav]')?.classList.remove('is-hidden', 'is-scrolled');
+    const node = proto.cloneNode(true) as HTMLElement;
+    document.body.prepend(node);
+    root.classList.add('intro-on');
+    run(node, true);
+  });
+</script>

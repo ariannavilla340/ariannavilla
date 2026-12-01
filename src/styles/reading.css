@@ -1,0 +1,7 @@
+/* Mancha de lectura en escritorio: medio punto tipográfico más (≈0,67 px) y un poco más de interlínea.
+   Misma familia, misma jerarquía, mismos márgenes. En celular los tamaños ya eran mayores. */
+@media (min-width: 1024px) {
+  html :is(.txt, .more__sub, .fold__info dd, .uni__body, .ucard p, .car__panel p, .kit__text, .about__bio, .about__cta p, .cv__cols, .t-read) { font-size: calc(max(12px, 15 * var(--u)) + .67px); line-height: 1.2; }
+  html .pmeta__sub { font-size: calc(max(13px, 18 * var(--u)) + .67px); line-height: 1.2; }
+  html .pmeta__team { font-size: calc(max(12px, 14 * var(--u)) + .67px); line-height: 1.2; }
+}

@@ -1,0 +1,41 @@
+---
+import T from './T.astro';
+import { attr, en } from '../i18n';
+import type { Project } from '../data/projects';
+/** bare: solo la imagen (recomendaciones al final de cada proyecto); el nombre queda para lectores de pantalla */
+interface Props { project: Project; eager?: boolean; bare?: boolean }
+const { project: p, eager, bare } = Astro.props;
+const Tag = p.published ? 'a' : 'button';
+const attrs = p.published
+  ? { href: `/proyectos/${p.slug}/`, ...(bare ? attr('aria-label', `${p.title}, ${p.category}`, `${en(p.title)}, ${en(p.category)}`) : {}) }
+  : { type: 'button' as const, 'data-wip': true, ...attr('aria-label', `${p.title}, ${p.category}. En proceso.`, `${en(p.title)}, ${en(p.category)}. ${en('En proceso.')}`) };
+---
+<Tag class:list={['card', { 'card--bare': bare }]} id={p.published ? undefined : p.slug} {...attrs}>
+  <img src={`/img/cards/${p.image}.webp`} width="414" height="295" {...attr('alt', p.alt)} loading={eager ? 'eager' : 'lazy'} />
+  {!bare && (
+    <span class="card__over">
+      <span class="card__title"><T t={p.title} /></span>
+      <span class="card__cat"><T t={p.category} /></span>
+    </span>
+  )}
+</Tag>
+
+<script>
+  // En táctil no hay "hover": las tarjetas en proceso muestran su información al tocarlas
+  document.querySelectorAll<HTMLElement>('[data-wip]').forEach((c) =>
+    c.addEventListener('click', () => {
+      const open = !c.classList.contains('is-open');
+      document.querySelectorAll('[data-wip].is-open').forEach((o) => o.classList.remove('is-open'));
+      c.classList.toggle('is-open', open);
+    }),
+  );
+</script>
+
+<style is:global>
+  button.card { width: 100%; padding: 0; }
+  /* tarjetas publicadas en pantallas táctiles: el nombre queda visible abajo */
+  @media (hover: none) {
+    a.card .card__over { opacity: 1; inset: auto 10px 10px 10px; border-radius: 18px; padding: 10px; gap: 2px; }
+    a.card .card__title { font-size: 15px; }
+  }
+</style>

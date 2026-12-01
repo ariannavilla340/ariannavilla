@@ -1,0 +1,171 @@
+---
+/**
+ * Cuatro sobres: al elegir uno se abre la solapa, sale su postal, se puede dar vuelta y aparece su
+ * estampilla. Las capas de cada sobre miden 1000 × 926 y la solapa dobla a los 293 px.
+ */
+import { attr, en, html } from '../../i18n';
+import T from '../T.astro';
+import { tx } from '../../i18n/tx';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'envelopes' }> }
+const { block: b } = Astro.props;
+---
+<div class="envs">
+  <div class="envs__head" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+  </div>
+  <ul class="envs__list">
+    {b.items.map((it, i) => (
+      <li data-reveal style={`--delay:${i * 0.08}s`}>
+        <button type="button" class="envs__pick" data-env={i} aria-haspopup="dialog" {...attr('aria-label', `Abrir el sobre ${it.name}`, `Open the ${en(it.name)} envelope`)}>
+          <span class="env env--mini" aria-hidden="true">
+            <span class="env__box">
+              <img class="env__inside" src={it.inside.src} alt="" loading="lazy" />
+              <img class="env__pocket" src={b.pocket.src} alt="" loading="lazy" />
+              <span class="env__flap">
+                <img class="env__out" src={b.flapOut.src} alt="" loading="lazy" />
+                <img class="env__in" src={it.flapIn.src} alt="" loading="lazy" />
+              </span>
+            </span>
+          </span>
+          <span class="envs__name"><img src={it.stamp.src} width={it.stamp.w} height={it.stamp.h} alt="" loading="lazy" /><T t={it.name} /></span>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  {b.items.map((it, i) => (
+    <dialog class="envd" data-envd={i} {...attr('aria-label', `Sobre ${it.name}`, `${en(it.name)} envelope`)}>
+      <button type="button" class="envd__close" data-env-close {...attr('aria-label', 'Cerrar')}>×</button>
+      <div class="envd__stage">
+        <div class="env env--big">
+          <img class="env__inside" src={it.inside.src} alt="" loading="lazy" />
+          <img class="env__pocket" src={b.pocket.src} alt="" loading="lazy" />
+          <span class="env__flap">
+            <img class="env__out" src={b.flapOut.src} alt="" loading="lazy" />
+            <img class="env__in" src={it.flapIn.src} alt="" loading="lazy" />
+          </span>
+        </div>
+        <div class="envd__card">
+          <button type="button" class="pcard" data-env-flip aria-pressed="false" disabled {...attr('aria-label', `Dar vuelta la postal ${it.name}`, `Flip the ${en(it.name)} postcard`)}>
+            <span class="pcard__in">
+              <img class="pcard__face" src={it.front.src} width={it.front.w} height={it.front.h} {...attr('alt', it.front.alt)} loading="lazy" draggable="false" />
+              <img class="pcard__face pcard__face--back" src={it.back.src} width={it.back.w} height={it.back.h} {...attr('alt', it.back.alt)} loading="lazy" draggable="false" />
+            </span>
+          </button>
+        </div>
+        <img class="envd__stamp" src={it.stamp.src} width={it.stamp.w} height={it.stamp.h} {...attr('alt', it.stamp.alt)} loading="lazy" />
+      </div>
+      <div class="envd__bar">
+        <p><T t={it.name} /></p>
+        <button type="button" class="envd__btn" data-env-flip disabled>
+          <span class="envd__toBack"><T t={tx('Dar vuelta y ver la estampilla', 'Flip it and see the stamp')} /></span>
+          <span class="envd__toFront"><T t={tx('Ver el frente', 'See the front')} /></span>
+        </button>
+      </div>
+    </dialog>
+  ))}
+</div>
+
+<style is:global>
+  .envs { padding-inline: calc(121 * var(--u)); }
+  .envs__head { text-align: center; max-width: calc(620 * var(--u)); margin: 0 auto calc(34 * var(--u)); }
+  .envs__head .txt { margin-top: calc(6 * var(--u)); }
+  .envs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(30 * var(--u)); }
+  .envs__pick { display: block; width: 100%; padding: 0; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
+  .env { display: block; perspective: 1600px; pointer-events: none; }
+  .env img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
+  .env__inside { z-index: 1; }
+  .env__pocket { z-index: 3; }
+  .env__flap { position: absolute; inset: 0; z-index: 4; transform-style: preserve-3d; transform-origin: 50% 31.64%; transition: transform .75s cubic-bezier(.5, .05, .2, 1), z-index 0s .36s; }
+  .env__flap img { backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-origin: 50% 31.64%; }
+  .env__in { transform: rotateX(180deg); }
+  /* en la colección se recorta el espacio vacío de arriba (la solapa abierta) */
+  .env--mini { position: relative; aspect-ratio: 1000 / 645; }
+  .env--mini .env__box { position: absolute; left: 0; right: 0; top: -43.6%; aspect-ratio: 1000 / 926; filter: drop-shadow(0 12px 16px rgb(0 28 44 / .3)); transition: translate .45s var(--ease); }
+  .envs__pick:hover .env__box, .envs__pick:focus-visible .env__box { translate: 0 -8px; }
+  .envs__pick:hover .env__flap, .envs__pick:focus-visible .env__flap { transform: rotateX(42deg); transition: transform .5s var(--ease); }
+  .envs__name { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: calc(16 * var(--u)); font-weight: 700; text-transform: uppercase; font-size: max(12px, calc(15 * var(--u))); }
+  .envs__name img { width: max(24px, calc(30 * var(--u))); height: auto; rotate: -6deg; transition: rotate .45s var(--ease), scale .45s var(--ease); }
+  .envs__pick:hover .envs__name img { rotate: 5deg; scale: 1.18; }
+
+  .envd { --w: min(520px, 92vw, calc((100dvh - 176px) * .641)); border: 0; padding: 0; background: transparent; color: #fff; font-family: var(--font); width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: hidden; }
+  .envd[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; animation: rise .35s var(--ease); }
+  .envd::backdrop { background: rgb(2 40 58 / .9); backdrop-filter: blur(4px); }
+  .envd__close { position: absolute; right: 14px; top: 12px; z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--blue); font-size: 28px; line-height: 1; }
+  .envd__stage { position: relative; width: var(--w); aspect-ratio: 1000 / 1560; flex: none; }
+  .env--big { perspective: none; position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1000 / 926; transition: translate 1s var(--ease), opacity .8s; z-index: 1; }
+  .env--big .env__flap { transform: perspective(1600px) rotateX(0deg); }
+  .envd.is-open .env__flap { transform: perspective(1600px) rotateX(180deg); z-index: 0; }
+  .envd__card { position: absolute; left: 12%; top: 3.85%; width: 76%; aspect-ratio: 900 / 1351; z-index: 1; transform: translateY(51.7%) rotate(90deg) scale(.74); }
+  .envd__card .pcard { height: 100%; }
+  .envd__card .pcard:disabled { cursor: default; }
+  .envd__card .pcard:hover { animation: none; }
+  .envd__card .pcard:hover .pcard__in { transform: none; }
+  .envd__card .pcard[aria-pressed='true'] .pcard__in, .envd__card .pcard[aria-pressed='true']:hover .pcard__in { transform: rotateY(180deg); }
+  /* la postal va dentro del sobre (detrás del bolsillo) hasta que sale */
+  .env--big { z-index: auto; }
+  .envd.is-out .envd__card { z-index: 6; }
+  .envd.is-ready .env--big { translate: 0 5%; opacity: .55; }
+  .envd__stamp { position: absolute; z-index: 7; right: -2%; bottom: 3%; width: 25%; height: auto; opacity: 0; translate: 0 18px; rotate: 16deg; scale: .8; filter: drop-shadow(0 8px 12px rgb(0 20 32 / .45)); transition: opacity .35s, translate .5s var(--ease), rotate .6s var(--ease), scale .5s var(--ease); pointer-events: none; }
+  .envd.is-back .envd__stamp { opacity: 1; translate: 0 0; rotate: 7deg; scale: 1; transition-delay: .4s; }
+  .envd__bar { position: relative; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: var(--w); min-height: 46px; }
+  .envd__bar p { margin: 0; font-weight: 700; text-transform: uppercase; font-size: 15px; }
+  .envd__btn { min-height: 44px; padding: 8px 20px; border-radius: 99px; background: #fff; color: var(--blue); font-weight: 600; font-size: 14px; line-height: 1.15; transition: opacity .3s, transform .3s var(--ease); }
+  .envd__btn:disabled { opacity: .35; }
+  .envd__btn:not(:disabled):hover { transform: translateY(-2px); }
+  .envd__toFront, .envd.is-back .envd__toBack { display: none; }
+  .envd.is-back .envd__toFront { display: inline; }
+
+  @media (max-width: 1023px) {
+    .envs { padding: 0 16px; }
+    .envs__head { max-width: 520px; margin-bottom: 26px; }
+    .envs__list { grid-template-columns: repeat(2, 1fr); gap: 22px 14px; max-width: 600px; margin-inline: auto; }
+    .envs__name { margin-top: 10px; font-size: 13px; gap: 8px; }
+  }
+</style>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLDialogElement>('[data-envd]').forEach((d) => {
+    const pick = document.querySelector<HTMLButtonElement>(`[data-env="${d.dataset.envd}"]`)!;
+    const card = d.querySelector<HTMLElement>('.envd__card')!;
+    const flips = [...d.querySelectorAll<HTMLButtonElement>('[data-env-flip]')];
+    let timers: number[] = [];
+    let anim: Animation | null = null;
+    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, calm ? 0 : ms));
+    const inside = 'translateY(51.7%) rotate(90deg) scale(.74)';
+    const above = 'translateY(-6%) rotate(90deg) scale(.74)';
+    const ready = () => { d.classList.add('is-ready'); flips.forEach((b) => (b.disabled = false)); };
+    const reset = () => {
+      timers.forEach(clearTimeout); timers = [];
+      anim?.cancel(); anim = null; card.style.transform = '';
+      d.classList.remove('is-open', 'is-out', 'is-ready', 'is-back');
+      flips.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', 'false'); });
+    };
+    pick.addEventListener('click', () => {
+      reset();
+      d.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+      d.showModal();
+      /* 1. se abre la solapa · 2. la postal sube · 3. sale, se endereza y se acerca */
+      later(450, () => d.classList.add('is-open'));
+      later(1250, () => {
+        if (calm) { card.style.transform = 'none'; d.classList.add('is-out'); return ready(); }
+        anim = card.animate([{ transform: inside, offset: 0 }, { transform: above, offset: .46 }, { transform: 'translateY(-2%) rotate(0deg) scale(1.02)', offset: .84 }, { transform: 'none', offset: 1 }],
+          { duration: 1500, easing: 'cubic-bezier(.45, .05, .35, 1)', fill: 'forwards' });
+        /* ya está por encima del bolsillo: pasa al frente */
+        later(690, () => d.classList.add('is-out'));
+        later(1250, ready);
+      });
+    });
+    flips.forEach((b) => b.addEventListener('click', () => {
+      const back = !d.classList.contains('is-back');
+      d.classList.toggle('is-back', back);
+      flips.forEach((f) => f.setAttribute('aria-pressed', String(back && f.classList.contains('pcard'))));
+    }));
+    d.querySelector('[data-env-close]')!.addEventListener('click', () => d.close());
+    d.addEventListener('click', (e) => { if (e.target === d || (e.target as Element).classList.contains('envd__stage')) d.close(); });
+    d.addEventListener('close', reset);
+  });
+</script>

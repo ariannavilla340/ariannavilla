@@ -1,0 +1,33 @@
+---
+/** El prototipo real de Figma dentro de la pantalla de una computadora, con acceso al original. */
+import { attr, html } from '../../i18n';
+import T from '../T.astro';
+import { tx } from '../../i18n/tx';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'prototype' }> }
+const { block: b } = Astro.props;
+---
+<div class="proto">
+  <div class="proto__side" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+    <div class="proto__links">
+      <a class="proto__btn" href={b.desktop} target="_blank" rel="noopener"><T t="Abrir prototipo en Figma" /> <span aria-hidden="true">↗</span></a>
+      <a class="proto__btn proto__btn--line" href={b.mobile} target="_blank" rel="noopener"><T t="Versión celular" /> <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="proto__note"><T t="Si la pantalla no carga o pide iniciar sesión, usá el botón para abrirlo en Figma." /></p>
+  </div>
+  <div class="laptop" data-reveal>
+    <div class="laptop__lid">
+      <div class="laptop__screen" data-proto data-src={b.embed} data-src-mobile={b.embedMobile}>
+        <img src={b.poster.src} width={b.poster.w} height={b.poster.h} {...attr('alt', b.poster.alt)} loading="lazy" />
+        <button type="button" class="laptop__play" data-proto-load><span aria-hidden="true">▶</span> <T t="Explorar acá" /></button>
+        <div class="laptop__fail" role="status" hidden>
+          <p><T t={tx('Desde esta vista no se puede mostrar el prototipo.', 'The prototype can’t be displayed in this view.')} /></p>
+          <a class="proto__btn" href={b.desktop} data-href-mobile={b.mobile} target="_blank" rel="noopener"><T t="Abrir prototipo en Figma" /> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="laptop__base" aria-hidden="true"></div>
+  </div>
+</div>

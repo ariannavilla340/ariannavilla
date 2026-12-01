@@ -1,0 +1,25 @@
+---
+import T from './T.astro';
+import SignatureA from './SignatureA.astro';
+import { site } from '../data/site';
+interface Props { variant: 'dark' | 'light' }
+const { variant } = Astro.props;
+---
+<footer class={`foot foot--${variant}`} id="contacto" tabindex="-1">
+  <SignatureA />
+  <div class="foot__body" data-reveal>
+    <p class="foot__slogan"><T t={site.slogan} /></p>
+    <h2 class="foot__title"><T t="Trabajemos Juntos" /></h2>
+    <ul class="foot__list">
+      <li><a href={`mailto:${site.email}`}><i style="--icon:url(/img/ui/icon-mail.svg);--w:29;--h:26"></i><span>{site.email}</span></a></li>
+      <li><a href={site.instagram.url} target="_blank" rel="noopener"><i style="--icon:url(/img/ui/icon-instagram.svg);--w:31;--h:31"></i><span class="u">{site.instagram.label}</span></a></li>
+      <li><a href={site.whatsapp} target="_blank" rel="noopener"><i style="--icon:url(/img/ui/icon-whatsapp.svg);--w:32;--h:33"></i><span>{site.phone}</span></a></li>
+      <li><a href={site.behance.url} target="_blank" rel="noopener"><i style="--icon:url(/img/ui/icon-behance.svg);--w:29;--h:28"></i><span class="u">{site.behance.label}</span></a></li>
+    </ul>
+  </div>
+  <div class="foot__stickers" aria-hidden="true">
+    <img class="s1" src="/img/ui/sticker-bouquet.webp" alt="" width="171" height="234" loading="lazy" />
+    <img class="s2" src="/img/ui/sticker-cup.webp" alt="" width="104" height="93" loading="lazy" />
+    <img class="s3" src="/img/ui/sticker-thermos.webp" alt="" width="73" height="93" loading="lazy" />
+  </div>
+</footer>

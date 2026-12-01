@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/inter/wght-italic.css';
+import '@fontsource/montserrat/latin-700.css';
+import '@fontsource/source-serif-4/latin-700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import { en, attr } from '../i18n';
+import T from '../components/T.astro';
+import Intro from '../components/Intro.astro';
+import '../styles/motion.css';
+import '../styles/reading.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'sobre' | 'proyectos';
+  footer?: 'dark' | 'light';
+  theme?: 'white' | 'blue';
+  image?: string;
+  titleEn?: string;
+  /** muestra la animación de entrada en la primera visita (Inicio) */
+  intro?: boolean;
+}
+const { title, description = site.description, current, footer = 'light', theme = 'blue', image = '/og.jpg', titleEn, intro } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const fullTitleEn = title ? `${titleEn ?? en(title)} — ${site.name}` : en(site.title);
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL(image, Astro.site).href : image;
+---
+<!doctype html>
+<html lang="es-AR" data-lang="es" data-es-title={fullTitle} data-en-title={fullTitleEn} data-es-description={description} data-en-description={en(description)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Portfolio de diseño gráfico de Arianna Villa Loret de Mola" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#046c95" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Arianna Villa" />
+    <script is:inline>
+      // antes de dibujar: idioma elegido (?lang=en o el último usado)
+      (function () {
+        var d = document.documentElement, l;
+        d.classList.add('js');
+        try {
+          var q = new URLSearchParams(location.search).get('lang');
+          if (q === 'en' || q === 'es') { l = q; localStorage.setItem('lang', q); } else l = localStorage.getItem('lang');
+        } catch (e) {}
+        if (l === 'en') { d.dataset.lang = 'en'; d.lang = 'en'; }
+        // si el navegador cancela una transición entre páginas, la navegación sigue normal (sin error)
+        ['pagereveal', 'pageswap'].forEach(function (type) {
+          addEventListener(type, function (e) {
+            var vt = e.viewTransition; if (!vt) return;
+            [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
+          });
+        });
+        addEventListener('unhandledrejection', function (e) {
+          if (/Transition was (aborted|skipped)/.test(String(e.reason && e.reason.message))) e.preventDefault();
+        });
+        // animación de entrada: solo la primera visita (o con ?intro=1) y nunca con "reducir movimiento"
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try {
+          var force = /[?&]intro=1/.test(location.search);
+          var seen = localStorage.getItem('intro') || (document.referrer && document.referrer.indexOf(location.origin + '/') === 0);
+          if (!calm && (force || !seen) && /^\/(index\.html)?$/.test(location.pathname)) {
+            d.classList.add('intro-on');
+            window.introFallback = setTimeout(function () { d.classList.remove('intro-on'); }, 7000); // por si algo falla
+          }
+          localStorage.setItem('intro', '1');
+        } catch (e) {}
+        // llegada desde otra página: las tiras de papel ya cubren la pantalla (cada destino con su variante)
+        try {
+          var s = sessionStorage.getItem('strips');
+          if (!calm && s) { d.dataset.strips = s; d.classList.add('strips-in'); }
+          sessionStorage.removeItem('strips');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class={`theme-${theme}`}>
+    {intro && <Intro />}
+    <div class="strips" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+    <div class="langstrip" aria-hidden="true"><i></i><i></i></div>
+    <a class="skip" href="#contenido"><T t="Saltar al contenido" /></a>
+    <Header current={current} />
+    <div class="page">
+      <main id="contenido"><slot /></main>
+      <Footer variant={footer} />
+    </div>
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+    <script>import '../scripts/main.ts';</script>
+  </body>
+</html>

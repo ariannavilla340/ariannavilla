@@ -1,0 +1,34 @@
+---
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import Figure from './Figure.astro';
+import FlipCards from './FlipCards.astro';
+import { attr } from '../../i18n';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'story' }> }
+const { block: b } = Astro.props;
+const media = b.media ?? [];
+const layout = media.length || b.colors || b.flips ? b.layout ?? 'side' : 'center';
+const cols = b.cols ?? 1;
+---
+<div class:list={['story', `story--${layout}`, { 'story--swatches': !media.length && b.colors, 'story--texture': b.texture }]} style={b.texture ? `--texture:url('${b.texture}')` : undefined}>
+  {b.texture && <div class="story__texture" aria-hidden="true"><i /><i /></div>}
+  <div class="story__text" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    {b.subtitle && <p class="story__sub"><T t={b.subtitle} /></p>}
+    {b.text && <Rich class="txt" text={b.text} />}
+    {b.links && <p class="story__links">{b.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}</p>}
+    {b.list && <ol class:list={['story__list', { 'story__list--row': b.row }]}>{b.list.map((item) => <li><T t={item} /></li>)}</ol>}
+  </div>
+  {media.length > 0 && (
+    <div class:list={['story__media', { 'story__media--even': b.even, 'story__media--lead': b.lead }]} style={`--cols:${cols}${b.even ? `;--ar:${b.even}` : ''}`}>
+      {media.map((item, i) => <Figure item={item} delay={(i % cols) * 0.08} />)}
+    </div>
+  )}
+  {b.flips && <FlipCards items={b.flips} kind={b.flipKind} />}
+  {b.colors && (
+    <ul class="story__colors" data-reveal>
+      {b.colors.map((c) => <li style={`--c:${c}`}><button type="button" {...attr('aria-label', `Copiar color ${c}`, `Copy colour ${c}`)} data-copy={c}><span>{c}</span></button></li>)}
+    </ul>
+  )}
+</div>

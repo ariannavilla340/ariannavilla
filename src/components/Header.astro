@@ -1,0 +1,76 @@
+---
+import T from './T.astro';
+import { attr } from '../i18n';
+import { site } from '../data/site';
+import { projects } from '../data/projects';
+import { categories } from '../data/categories';
+const used = categories.filter((c) => projects.some((p) => p.tags.includes(c.id)));
+const homeSections = [['universo', 'Mi universo creativo'], ['ideas', 'Un recorrido por mis ideas'], ['mini-kit', 'Mini kit creativo']];
+interface Props { current?: 'sobre' | 'proyectos' }
+const { current } = Astro.props;
+---
+<header class="nav" data-nav>
+  <nav class="nav__bar" {...attr('aria-label', 'Principal')}>
+    <a class="nav__link nav__sobre" href="/sobre-mi/" {...attr('data-label', 'sobre mí')} aria-current={current === 'sobre' ? 'page' : undefined}><T t="sobre mí" /></a>
+    <a class="nav__link nav__proy" href="/proyectos/" {...attr('data-label', 'proyectos')} aria-current={current === 'proyectos' ? 'page' : undefined}><T t="proyectos" /></a>
+    <a class="nav__logo" href="/" {...attr('aria-label', 'Inicio')}><img src="/img/ui/logo.svg" alt="" width="49" height="66" /></a>
+    <a class="nav__link nav__contact" href="#contacto" {...attr('data-label', 'trabajemos juntos')}><T t="trabajemos juntos" /></a>
+    <button class="nav__link nav__lang" type="button" data-lang-toggle {...attr('aria-label', 'Cambiar idioma a inglés')} data-label="ES/EN"><span><span class="lg-es">ES</span>/<span class="lg-en">EN</span></span></button>
+    <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn {...attr('aria-label', 'Abrir menú')}><i></i><i></i><i></i></button>
+  </nav>
+</header>
+
+<!-- Menú de celular y tablet -->
+<div class="menu" id="menu" data-menu inert>
+  <nav class="menu__in" {...attr('aria-label', 'Menú')}>
+    <ul class="menu__main">
+      <li style="--i:0">
+        <a class="menu__big" href="/"><T t="Inicio" /></a>
+        <ul class="menu__sub">
+          {homeSections.map(([id, label]) => <li><a href={`/#${id}`}><T t={label} /></a></li>)}
+        </ul>
+      </li>
+      <li style="--i:1"><a class="menu__big" href="/sobre-mi/" aria-current={current === 'sobre' ? 'page' : undefined}><T t="Sobre mí" /></a></li>
+      <li style="--i:2">
+        <a class="menu__big" href="/proyectos/" aria-current={current === 'proyectos' ? 'page' : undefined}><T t="Proyectos" /></a>
+        <ul class="menu__cats" {...attr('aria-label', 'Categorías')}>
+          <li><a href="/proyectos/?categoria=todos" data-cat-link="todos"><T t="Todos" /></a></li>
+          {used.map((c) => <li><a href={`/proyectos/?categoria=${c.id}`} data-cat-link={c.id}><T t={c.label} /></a></li>)}
+        </ul>
+      </li>
+      <li style="--i:3"><a class="menu__big" href="#contacto"><T t="trabajemos juntos" /></a></li>
+    </ul>
+    <ul class="menu__social" style="--i:4">
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><a href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+      <li><a href={site.instagram.url} target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href={site.behance.url} target="_blank" rel="noopener">Behance</a></li>
+    </ul>
+  </nav>
+</div>
+
+<script>
+  import { tr } from '../scripts/i18n';
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const rest = () => document.querySelectorAll<HTMLElement>('.page, .skip');
+  const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+  const label = () => btn.setAttribute('aria-label', isOpen() ? tr('Cerrar menú', 'Close menu') : tr('Abrir menú', 'Open menu'));
+  const set = (open: boolean) => {
+    if (open === isOpen()) return;
+    btn.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('menu-open', open);
+    menu.toggleAttribute('inert', !open);
+    rest().forEach((el) => el.toggleAttribute('inert', open));
+    if (open) menu.scrollTop = 0;
+    label();
+  };
+  btn.addEventListener('click', () => set(!isOpen()));
+  // al elegir una opción se cierra (incluye anclas de la misma página)
+  menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+  document.querySelector('.nav__logo')!.addEventListener('click', () => set(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { set(false); btn.focus(); } });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  addEventListener('pageshow', () => set(false));
+  addEventListener('langchange', label);
+</script>

@@ -1,0 +1,34 @@
+---
+/** Dos estados de la misma pieza (huecos vacíos / con productos): se alterna con un botón o tocando. */
+import { attr, html } from '../../i18n';
+import T from '../T.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'reveal' }> }
+const { block: b } = Astro.props;
+---
+<div class="rvl">
+  <div class="rvl__text" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+    <button type="button" class="rvl__btn" data-rvl-btn aria-pressed="false">
+      <span class="rvl__off"><T t={b.on} /></span><span class="rvl__on"><T t={b.off} /></span>
+    </button>
+  </div>
+  <button type="button" class="rvl__stage" data-rvl-stage tabindex="-1" aria-hidden="true" data-reveal>
+    <img src={b.before.src} width={b.before.w} height={b.before.h} {...attr('alt', b.before.alt)} loading="lazy" />
+    <img class="rvl__after" src={b.after.src} width={b.after.w} height={b.after.h} {...attr('alt', b.after.alt)} loading="lazy" />
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.rvl').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-rvl-btn]')!;
+    const toggle = () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      root.classList.toggle('is-on', on);
+    };
+    btn.addEventListener('click', toggle);
+    root.querySelector('[data-rvl-stage]')!.addEventListener('click', toggle);
+  });
+</script>

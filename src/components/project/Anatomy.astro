@@ -1,0 +1,54 @@
+---
+/**
+ * Información técnica de los envases, con el mismo esquema de la pieza editorial: producto acotado,
+ * materiales a un lado, terminación y detalles al otro. Todo el texto es texto real.
+ */
+import { attr, html, en } from '../../i18n';
+import T from '../T.astro';
+import Turn from './Turn.astro';
+import type { Block, Spec } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'anatomy' }> }
+const { block: b } = Astro.props;
+const columns = (l: Spec[], r: Spec[]) => [['l', l], ['r', r]] as const;
+---
+<div class="anat">
+  <div class="anat__head" data-reveal>
+    <h3 class="h26"><T t={b.title} /></h3>
+    <p class="txt" set:html={html(b.text)} />
+  </div>
+  {b.turn && <Turn items={b.turn} />}
+  {b.items.map((p) => (
+    <article class="anat__item sheet" style={`--c:${p.color};--cm:${p.height};--split:${p.split}`}>
+      <header data-reveal>
+        <h4 class="anat__name">{p.name}</h4>
+        <p class="anat__kind"><T t={p.kind} /></p>
+      </header>
+      <figure class="anat__fig" data-reveal>
+        <figcaption class="anat__dim anat__dim--cap"><T t={p.capSize} /></figcaption>
+        <div class="anat__draw">
+          <div class="anat__rules">
+            <span class="anat__rule anat__rule--cap"><T t={p.capHeight} /></span>
+            <span class="anat__rule anat__rule--body"><T t={p.bodyHeight} /></span>
+          </div>
+          <img src={p.image.src} width={p.image.w} height={p.image.h} {...attr('alt', p.image.alt)} loading="lazy" />
+        </div>
+        <p class="anat__dim anat__dim--body"><T t={p.bodySize} /></p>
+      </figure>
+      {columns(p.left, p.right).map(([side, specs]) => (
+        <dl class={`anat__col anat__col--${side}`}>
+          {specs.map((s, i) => (
+            <div class:list={['anat__spec', { 'has-photo': s.image }]} data-reveal style={`--delay:${i * 0.08}s`}>
+              {s.image && (
+                <button type="button" class="anat__photo zoomable" data-zoom {...attr('aria-label', `Ampliar: ${s.image.alt}`, `Enlarge: ${en(s.image.alt)}`)}>
+                  <img src={s.image.src} width={s.image.w} height={s.image.h} {...attr('alt', s.image.alt)} loading="lazy" />
+                </button>
+              )}
+              <dt><T t={s.label} /></dt>
+              <dd set:html={html(s.text)} />
+            </div>
+          ))}
+        </dl>
+      ))}
+    </article>
+  ))}
+</div>

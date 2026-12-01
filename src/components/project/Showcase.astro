@@ -1,0 +1,13 @@
+---
+import T from '../T.astro';
+import Rich from '../Rich.astro';
+import Figure from './Figure.astro';
+import type { Block } from '../../data/proyectos/types';
+interface Props { block: Extract<Block, { type: 'showcase' }> }
+const { block: b } = Astro.props;
+---
+<h3 class="h26 centered" data-reveal><T t={b.title} /></h3>
+{b.text && <Rich class="show__text txt centered" text={b.text} />}
+<div class:list={['show', `show--${b.cols}`]}>
+  {b.items.map((item, i) => <Figure item={item} delay={(i % b.cols) * 0.08} />)}
+</div>

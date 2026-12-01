@@ -1,0 +1,229 @@
+---
+import type { Block } from '../../data/proyectos/types';
+import Rich from '../Rich.astro';
+import Book from '../Book.astro';
+import Marquee from '../Marquee.astro';
+import Story from './Story.astro';
+import Showcase from './Showcase.astro';
+import Foldout from './Foldout.astro';
+import Envelopes from './Envelopes.astro';
+import Deck from './Deck.astro';
+import Typo from './Typo.astro';
+import BrandMorph from './BrandMorph.astro';
+import Prototype from './Prototype.astro';
+import Sleeve from './Sleeve.astro';
+import Reveal from './Reveal.astro';
+import Gift from './Gift.astro';
+import Bottle from './Bottle.astro';
+import DieCut from './DieCut.astro';
+import Turn from './Turn.astro';
+import Chapter from './Chapter.astro';
+import Profile from './Profile.astro';
+import Anatomy from './Anatomy.astro';
+import Gallery from './Gallery.astro';
+import T from '../T.astro';
+import { html, attr, en } from '../../i18n';
+interface Props { block: Block; height?: number }
+const { block: b, height } = Astro.props;
+const num = (n: number) => String(n + 1);
+---
+<section class:list={['blk', `blk--${b.type}`, { 'blk--line': b.line }]} id={b.id} style={height ? `--h:${height}` : undefined}>
+  {b.decor?.map((d) => (
+    <img class:list={['deco', d.side && `deco--${d.side}`]} src={d.src} alt="" aria-hidden="true" loading="lazy" style={`--x:${d.x};--y:${d.y};--w:${d.w};mix-blend-mode:${d.blend ?? 'normal'}${d.opacity ? `;--op:${d.opacity}` : ''}`} />
+  ))}
+  <div class="canvas blk__in">
+    {b.line && <div class="brush blk__brush" aria-hidden="true"></div>}
+
+    {b.type === 'pitch' && (<>
+      <h2 class="h48 pitch__title" data-reveal><T t="proyect Pitch" /></h2>
+      <div class="pitch__text txt" data-reveal><Rich text={b.text} /></div>
+      {b.stickers && (
+        <div class="stickers" aria-hidden="true">
+          {b.stickers.map((s, i) => <span style={`--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.rot ?? 0}deg;--i:${i}`}><img src={s.src} alt="" loading="lazy" /></span>)}
+        </div>
+      )}
+    </>)}
+
+    {b.type === 'concept' && (<>
+      <h2 class="h48 concept__title" data-reveal><T t="Concepto:" /> <span><T t={b.word} /></span></h2>
+      <div class="concept__text" data-reveal>
+        <Rich class="txt" text={b.text} />
+        {b.aside && (<aside class="concept__aside"><h3 class="h16"><T t={b.aside.title} /></h3><p class="txt" set:html={html(b.aside.text)} /></aside>)}
+      </div>
+    </>)}
+
+    {b.type === 'heading' && <h2 class="h48 heading" style={b.textY && b.y ? `--pad:${b.textY - b.y}` : undefined} data-reveal><T t={b.text} /></h2>}
+
+    {b.type === 'system' && (<>
+      <div class="system__col" data-reveal>
+        <h3 class="h26"><T t="Sistema gráfico" /></h3>
+        <Rich class="txt" text={b.text} />
+        <h4 class="h16 system__label"><T t="Tipografías" /></h4>
+        <div class="system__fonts">
+          {b.fonts.map((f) => f.image
+            ? <img src={f.image.src} width={f.image.w} height={f.image.h} {...attr('alt', f.image.alt)} loading="lazy" />
+            : <a href={f.href} target="_blank" rel="noopener" style={f.family ? `font-family:${f.family}` : undefined}>{f.label}</a>)}
+        </div>
+        <h4 class="h16 system__label"><T t="Paleta de colores" /></h4>
+        <ul class="swatches" style={`--dot:${b.dot ?? 84};--gap:${b.dot ? 14 : 26}`}>
+          {b.colors.map((c) => <li style={`--c:${c}`}><button type="button" {...attr('aria-label', `Copiar color ${c}`, `Copy colour ${c}`)} data-copy={c}><span>{c}</span></button></li>)}
+        </ul>
+      </div>
+      <div class="banner" data-autoplay="800" data-reveal>
+        {Array.from({ length: 9 }, (_, i) => (
+          <img src={`/img/${b.banner}/banner${num(i)}.webp`} width="787" height="568" {...(i === 0 ? attr('alt', b.bannerAlt) : { alt: '' })} class={i === 0 ? 'is-on' : ''} loading="lazy" />
+        ))}
+        <button type="button" class="banner__ctl" {...attr('aria-label', 'Pausar animación', 'Pause animation')}></button>
+      </div>
+    </>)}
+
+    {b.type === 'feature' && (<>
+      <div class="feature__text" style={`--x:${b.textX}`} data-reveal><h3 class="h26"><T t={b.title} /></h3><Rich class="txt" text={b.text} /></div>
+      <button type="button" class="feature__img zoomable" data-zoom style={`--x:${b.imageX};--w:${b.image.w}`} {...attr('aria-label', `Ampliar: ${b.image.alt}`, `Enlarge: ${en(b.image.alt)}`)} data-reveal>
+        <img src={b.image.src} width={b.image.w} height={b.image.h} {...attr('alt', b.image.alt)} loading="lazy" />
+      </button>
+    </>)}
+
+    {b.type === 'panel' && (<>
+      <h3 class="h26 centered" data-reveal><T t={b.title} /></h3>
+      {b.text && <p class="panel__note txt centered" set:html={html(b.text)} />}
+      <button type="button" class="panel zoomable" data-zoom {...attr('aria-label', `Ampliar: ${b.image.alt}`, `Enlarge: ${en(b.image.alt)}`)} data-reveal>
+        <img src={b.image.src} width={b.image.w} height={b.image.h} {...attr('alt', b.image.alt)} loading="lazy" />
+      </button>
+    </>)}
+
+    {b.type === 'fronts' && (<>
+      <div class="fronts__text" data-reveal><h3 class="h26"><T t={b.title} /></h3><Rich class="txt" text={b.text} /></div>
+      <div class="fan" tabindex="0" data-reveal>
+        {b.cards.map((c, i) => <img src={c.src} width={c.w} height={c.h} {...attr('alt', c.alt)} loading="lazy" style={`--i:${i}`} />)}
+      </div>
+    </>)}
+
+    {b.type === 'textures' && (<>
+      <h3 class="h26 centered" data-reveal><T t={b.title} /></h3>
+      <div class="textures" data-reveal>
+        {b.textures.map((i) => <img class="textures__t" src={i.src} width={i.w} height={i.h} {...attr('alt', i.alt)} loading="lazy" />)}
+        <img class="textures__names" src={b.names.src} width={b.names.w} height={b.names.h} {...attr('alt', b.names.alt)} loading="lazy" />
+        <Rich class="textures__text txt" text={b.text} />
+      </div>
+    </>)}
+
+    {b.type === 'mirror' && (<>
+      <div class="mirror__col" data-reveal>
+        <h3 class="h26"><T t={b.title} /></h3>
+        <Rich class="txt" text={b.text} />
+        <button type="button" class="pill-solid" aria-pressed="false" data-toggle="resultado"><T t="Resultado final" /></button>
+        <div class="mirror__result" id="resultado">
+          <img src="/img/tarot/resultado-1.webp" width="540" height="679" {...attr('alt', 'Resultado final: marco del espejo reconstruido digitalmente')} loading="lazy" />
+        </div>
+      </div>
+      <div class="mirror__art zones" data-zones data-reveal>
+        <img class="is-on" src="/img/tarot/espejo-0.webp" width="529" height="750" {...attr('alt', 'Monotipia original del espejo')} loading="lazy" />
+        <img src="/img/tarot/espejo-1.webp" width="529" height="750" {...attr('alt', 'Fragmento de la monotipia seleccionado para el resultado final')} loading="lazy" />
+        <button type="button" style="inset:0" aria-pressed="false" {...attr('aria-label', 'Mostrar el fragmento utilizado')}></button>
+      </div>
+    </>)}
+
+    {b.type === 'action' && (<>
+      <h2 class="h48 action__title" data-reveal><T t={b.title} /></h2>
+      <Rich class="action__text txt" text={b.text} />
+      <p class="touch-hint"><T t="En pantallas táctiles, tocá para interactuar." /></p>
+      {b.hover?.map((h) => (
+        <div class="spread zones" data-zones data-reveal>
+          {Array.from({ length: h.count + 1 }, (_, i) => (
+            <img class={i === 0 ? 'is-on' : ''} src={`/img/gato/${h.name}-${i}.webp`} width="1074" height="537" {...(i === 0 ? attr('alt', h.alt) : { alt: '' })} loading="lazy" />
+          ))}
+          {Array.from({ length: h.count }, (_, i) => (
+            <button type="button" style={`left:${(i / h.count) * 100}%;width:${100 / h.count}%;top:0;bottom:0`} aria-pressed="false" {...attr('aria-label', `${h.alt}: ver detalle ${i + 1}`, `${en(h.alt)}: see detail ${i + 1}`)}></button>
+          ))}
+        </div>
+      ))}
+      {b.grid && (<>
+        <h3 class="h26 grid__title">{b.grid.title}</h3>
+        <div class="spread zones" data-zones data-reveal>
+          <img class="is-on" src={`/img/gato/${b.grid.name}-0.webp`} width="1074" height="537" {...attr('alt', b.grid.alt)} loading="lazy" />
+          <img src={`/img/gato/${b.grid.name}-1.webp`} width="1074" height="537" alt="" loading="lazy" />
+          <button type="button" style="inset:0" aria-pressed="false" {...attr('aria-label', 'Mostrar la grilla constructiva')}></button>
+        </div>
+      </>)}
+      {b.cards && (
+        <ul class="deck">
+          {b.cards.map((name, i) => (
+            <li data-reveal style={`--delay:${(i % 4) * 0.08}s`}>
+              <button type="button" class="flip" aria-pressed="false" data-toggle="" {...attr('aria-label', `Dar vuelta la carta ${name}`, `Flip the card: ${en(name)}`)}>
+                <span class="flip__in">
+                  <img src={`/img/tarot/carta${num(i)}.webp`} width="263" height="394" {...attr('alt', name)} loading="lazy" />
+                  <img class="flip__back" src={`/img/tarot/dorso${i + 1}.webp`} width="263" height="394" alt="" loading="lazy" />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {b.book && <Book id={b.book} />}
+    </>)}
+
+    {b.type === 'book' && (<>
+      {b.kicker && <p class="bk__kicker" data-reveal><T t={b.kicker} /></p>}
+      <h3 class="h26 centered" data-reveal><T t={b.title} /></h3>
+      {b.text && <p class="txt bk__intro" data-reveal set:html={html(b.text)} />}
+      <Book id={b.book} />
+    </>)}
+
+    {b.type === 'editorial' && (<>
+      <div class="editorial__imgs">
+        {b.images.map((i) => (
+          <button type="button" class="zoomable" data-zoom {...attr('aria-label', `Ampliar: ${i.alt}`, `Enlarge: ${en(i.alt)}`)} data-reveal><img src={i.src} width={i.w} height={i.h} {...attr('alt', i.alt)} loading="lazy" /></button>
+        ))}
+      </div>
+      <div class="editorial__text" data-reveal><h3 class="h26"><T t={b.title} /></h3><Rich class="txt" text={b.text} /></div>
+    </>)}
+
+    {b.type === 'techniques' && (<>
+      <div class="tech__text" data-reveal><h3 class="h26"><T t={b.title} /></h3><Rich class="txt" text={b.text} /></div>
+      <div class="tech__anim banner" data-autoplay="800">
+        {Array.from({ length: b.frames }, (_, i) => (
+          <img src={`/img/raices/tecnicas${num(i)}.webp`} width="1186" height="793" {...(i === 0 ? attr('alt', 'Banco de texturas hechas con sellos y medios secos') : { alt: '' })} class={i === 0 ? 'is-on' : ''} loading="lazy" />
+        ))}
+        <button type="button" class="banner__ctl" {...attr('aria-label', 'Pausar animación', 'Pause animation')}></button>
+      </div>
+    </>)}
+
+    {b.type === 'character' && (<>
+      <img class="character__img" src={b.image.src} width={b.image.w} height={b.image.h} {...attr('alt', b.image.alt)} loading="lazy" data-reveal />
+      <div class="character__text" data-reveal><h3 class="h26"><T t={b.title} /></h3><Rich class="txt" text={b.text} /></div>
+    </>)}
+
+    {b.type === 'extras' && (<>
+      <div class="extras__text" data-reveal><h2 class="h48"><T t={b.title} /></h2><Rich class="txt" text={b.text} /></div>
+      <div class="extras__imgs">
+        {b.images.map((i) => <img src={i.src} width={i.w} height={i.h} {...attr('alt', i.alt)} loading="lazy" />)}
+      </div>
+      <img class="extras__row" src={b.row.src} width={b.row.w} height={b.row.h} {...attr('alt', b.row.alt)} loading="lazy" />
+    </>)}
+
+    {b.type === 'story' && <Story block={b} />}
+    {b.type === 'showcase' && <Showcase block={b} />}
+    {b.type === 'foldout' && <Foldout block={b} />}
+    {b.type === 'envelopes' && <Envelopes block={b} />}
+    {b.type === 'deck' && <Deck block={b} />}
+    {b.type === 'typo' && <Typo block={b} />}
+    {b.type === 'brand' && <BrandMorph block={b} />}
+    {b.type === 'prototype' && <Prototype block={b} />}
+    {b.type === 'sleeve' && <Sleeve block={b} />}
+    {b.type === 'reveal' && <Reveal block={b} />}
+    {b.type === 'gift' && <Gift block={b} />}
+    {b.type === 'bottle' && <Bottle block={b} />}
+    {b.type === 'diecut' && <DieCut block={b} />}
+    {b.type === 'turn' && <Turn items={b.items} title={b.title} hint={b.text} />}
+    {b.type === 'chapter' && <Chapter block={b} />}
+    {b.type === 'profile' && <Profile block={b} />}
+    {b.type === 'anatomy' && <Anatomy block={b} />}
+    {b.type === 'gallery' && <Gallery block={b} />}
+
+    {b.type === 'mockups' && (<>
+      <h2 class="h48 centered mock__title" data-reveal><T t="Mockups" /></h2>
+      <Marquee id={b.set} name={b.name} />
+    </>)}
+  </div>
+</section>
